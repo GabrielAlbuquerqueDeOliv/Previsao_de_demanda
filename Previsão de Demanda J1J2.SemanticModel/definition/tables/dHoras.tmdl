@@ -1,0 +1,32 @@
+table dHoras
+	lineageTag: cc446ec1-6553-4ff9-acbd-33cd2d27b006
+
+	column Hora
+		dataType: string
+		lineageTag: 5aaf970c-1118-479f-96dc-8dd88a0004b1
+		summarizeBy: none
+		sourceColumn: Hora
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Hora numero' = 'dHoras'[Hora]
+		dataType: int64
+		formatString: 0
+		lineageTag: db86d070-ba01-429e-9add-0b74e458cec5
+		summarizeBy: none
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dHoras-3b1edcbf-cf83-41e2-89f9-3b81e301b169 = m
+		mode: import
+		source =
+				let
+				    Fonte = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMgACpVgdIMMIxjCHMSyhDEOYGkOYGkMTGMMMxrCAMoxgio1gio2MTS2VYmMB", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Hora = _t]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(Fonte,{{"Hora", type text}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_ResultType = Table
+

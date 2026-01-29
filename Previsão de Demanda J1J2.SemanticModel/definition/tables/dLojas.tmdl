@@ -1,0 +1,69 @@
+table dLojas
+	lineageTag: bf3ca273-cf45-4330-946f-e3d193accab9
+
+	column 'Nome da Loja' =
+			
+			IF(LEFT('dLojas'[codigo_loja_retirada],3)="REC", "Recife",
+			IF(LEFT('dLojas'[codigo_loja_retirada],3)="AJU", "Aracaju",
+			IF(LEFT('dLojas'[codigo_loja_retirada],3)="FOR", "Fortaleza",
+			IF(LEFT('dLojas'[codigo_loja_retirada],3)="JPA", "João Pessoa",
+			IF(LEFT('dLojas'[codigo_loja_retirada],3)="CGR", "Campo Grande",
+			IF(LEFT('dLojas'[codigo_loja_retirada],3)="CNF", "Confins",
+			IF(LEFT('dLojas'[codigo_loja_retirada],3)="BPS", "Porto Seguro",
+			IF(LEFT('dLojas'[codigo_loja_retirada],3)="CWB", "Curitiba",
+			IF(LEFT('dLojas'[codigo_loja_retirada],3)="GYN", "Goiânia",
+			IF(LEFT('dLojas'[codigo_loja_retirada],3)="MCZ", "Maceió",
+			IF(LEFT('dLojas'[codigo_loja_retirada],3)="NAT", "Natal",
+			IF(LEFT('dLojas'[codigo_loja_retirada],3)="NVT", "Navegantes",
+			IF(LEFT('dLojas'[codigo_loja_retirada],3)="POA", "Porto Alegre",
+			IF(LEFT('dLojas'[codigo_loja_retirada],3)="VCP", "Viracopos",
+			IF(LEFT('dLojas'[codigo_loja_retirada],3)="VIX", "Vitória",
+			IF(LEFT('dLojas'[codigo_loja_retirada],3)="FLN", "Florianópolis",
+			IF(LEFT('dLojas'[codigo_loja_retirada],3)="IGU", "Foz do Iguaçu",
+			IF(LEFT('dLojas'[codigo_loja_retirada],3)="SDU", "Santos Dumont",
+			IF(LEFT('dLojas'[codigo_loja_retirada],3)="SSA", "Salvador",
+			IF(LEFT('dLojas'[codigo_loja_retirada],3)="GIG", "Rio de Janeiro",
+			IF(('dLojas'[codigo_loja_retirada])="SAO10", "Guarulhos",
+			IF(('dLojas'[codigo_loja_retirada])="QNS10", "Canoas",
+			IF(('dLojas'[codigo_loja_retirada])="SAO11", "Congonhas",
+			IF(('dLojas'[codigo_loja_retirada])="QNS10", "Canoas",
+			IF(('dLojas'[codigo_loja_retirada])="CXJ10", "Caxias",
+			"Jardins")))))))))))))))))))))))))
+		lineageTag: 7f511b09-9539-4547-bb2b-ab6c1c9e8653
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column codigo_loja_retirada
+		lineageTag: fdd4a0c4-7627-45e9-9675-529f7a3fb758
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: fLocação[codigo_loja_retirada]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Loja = ```
+			IF('dLojas'[codigo_loja_retirada]="SAO10", "GRU", 
+			IF('dLojas'[codigo_loja_retirada]="SAO11", "CGH",
+			IF('dLojas'[codigo_loja_retirada]="SAO12", "JDS",
+			LEFT('dLojas'[codigo_loja_retirada],3))))
+			```
+		lineageTag: bdc8efd3-a900-4ccb-88d2-d7adba627659
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Regional =
+			
+			IF([Loja] = "SSA" ||  [Loja]= "NAT"|| [Loja]= "JPA"|| [Loja]= "MCZ"|| [Loja]= "REC"|| [Loja]= "FOR"|| [Loja]= "AJU" || [Loja]= "BPS", "Everaldo", IF([Loja]= "POA" || [Loja]= "CGR" || [Loja]= "CWB" || [Loja]= "FLN" || [Loja]= "GYN" || [Loja]= "NVT" || [Loja]= "IGU" || [Loja]= "QNS" || [Loja]= "CXJ", "Daniel", "Carlos"))
+		lineageTag: c91c7890-aa08-4cf7-aa26-84f9a518008a
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dLojas-a7ae3087-86cb-468a-ba4d-648a7bc92099 = calculated
+		mode: import
+		source = DISTINCT('fLocação'[codigo_loja_retirada])
+
+	annotation PBI_Id = 3f2ce9c824b44871b61bdbaf9f85d780
+

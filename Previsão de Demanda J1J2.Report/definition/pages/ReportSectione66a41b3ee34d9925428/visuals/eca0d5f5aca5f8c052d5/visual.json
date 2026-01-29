@@ -1,0 +1,203 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "eca0d5f5aca5f8c052d5",
+  "position": {
+    "x": 162.63673274420827,
+    "y": 299.59398137090994,
+    "z": 12000,
+    "height": 396.19775495581564,
+    "width": 968.48340100310486,
+    "tabOrder": 12000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dLojas"
+                    }
+                  },
+                  "Property": "Loja"
+                }
+              },
+              "queryRef": "5 Loja2.Loja",
+              "nativeQueryRef": "Loja"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Quebra (D-7) D0"
+                }
+              },
+              "queryRef": "Medidas.Quebra (D-7) D0",
+              "nativeQueryRef": "Quebra (D-7) D0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Quebra (D-7) D1"
+                }
+              },
+              "queryRef": "Medidas.Quebra (D-7) D1",
+              "nativeQueryRef": "Quebra (D-7) D1"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Quebra (D-7) D2"
+                }
+              },
+              "queryRef": "Medidas.Quebra (D-7) D2",
+              "nativeQueryRef": "Quebra (D-7) D2"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Quebra (D-7) D3"
+                }
+              },
+              "queryRef": "Medidas.Quebra (D-7) D3",
+              "nativeQueryRef": "Quebra (D-7) D3"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Quebra (D-7) D4"
+                }
+              },
+              "queryRef": "Medidas.Quebra (D-7) D4",
+              "nativeQueryRef": "Quebra (D-7) D4"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Quebra (D-7) D5"
+                }
+              },
+              "queryRef": "Medidas.Quebra (D-7) D5",
+              "nativeQueryRef": "Quebra (D-7) D5"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Quebra (D-7) D6"
+                }
+              },
+              "queryRef": "Medidas.Quebra (D-7) D6",
+              "nativeQueryRef": "Quebra (D-7) D6"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Quebra (D-7) D7"
+                }
+              },
+              "queryRef": "Medidas.Quebra (D-7) D7",
+              "nativeQueryRef": "Quebra (D-7) D7"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Medidas"
+                  }
+                },
+                "Property": "Quebra (D-7) D2"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "67.89055538526495D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "5 Loja2.Loja"
+          }
+        }
+      ],
+      "grid": [
+        {
+          "properties": {
+            "outlineColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 1,
+                      "Percent": 0.2
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

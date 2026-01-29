@@ -1,0 +1,314 @@
+table fLocação
+	lineageTag: 0c76f4ad-1974-455b-b283-8a1750e1cf65
+
+	column RangeDatas
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 9ada989f-a142-46b9-bb67-c64352b1dce3
+		summarizeBy: none
+		sourceColumn: RangeDatas
+
+		changedProperty = FormatString
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Locação = ```
+			
+			// IF( 'fLocação'[data_inicio_reserva]='fLocação'[RangeDatas], 0, 
+			// IF('fLocação'[data_fim_reserva]='fLocação'[RangeDatas],1, 
+			// IF('fLocação'[RangeDatas]>'fLocação'[data_inicio_reserva] && 'fLocação'[RangeDatas]<'fLocação'[data_fim_reserva],1,0)))
+			IF( 'fLocação'[data_inicio_reserva]='fLocação'[RangeDatas], 1-('fLocação'[hora_inicio_reserva]/2359), 
+			IF('fLocação'[data_fim_reserva]='fLocação'[RangeDatas],('fLocação'[hora_fim_reserva]/2359), 
+			IF('fLocação'[RangeDatas]>'fLocação'[data_inicio_reserva] && 'fLocação'[RangeDatas]<'fLocação'[data_fim_reserva],1,0)))
+			```
+		formatString: 0.00
+		lineageTag: 193dcb2f-6ff0-41ce-89f5-7cf7b1d96c08
+		summarizeBy: sum
+
+		changedProperty = FormatString
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_inicio_reserva
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 719fdb60-b1ff-479a-81c0-7080cbbbbf22
+		summarizeBy: none
+		sourceColumn: data_inicio_reserva
+
+		variation Variation
+			isDefault
+			relationship: 36f6984a-1915-47b9-b445-4202449abd2d
+			defaultHierarchy: LocalDateTable_43024b49-fcca-4aa1-a501-69e98394f621.'Date Hierarchy'
+
+		changedProperty = FormatString
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column hora_inicio_reserva
+		dataType: int64
+		formatString: 0
+		lineageTag: 611ecc1a-3382-4646-82b5-909c2473dbdf
+		summarizeBy: sum
+		sourceColumn: hora_inicio_reserva
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_fim_reserva
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 3aeb756d-c932-45fd-a710-1a623dd44471
+		summarizeBy: none
+		sourceColumn: data_fim_reserva
+
+		variation Variation
+			isDefault
+			relationship: 2ecb15e2-2112-455e-b0aa-54b67a81e00d
+			defaultHierarchy: LocalDateTable_facd9c37-0077-4900-a991-e08a3ad2fbc0.'Date Hierarchy'
+
+		changedProperty = FormatString
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column hora_fim_reserva
+		dataType: int64
+		formatString: 0
+		lineageTag: ddc98a89-b259-4a59-9cce-dbc462a624e4
+		summarizeBy: sum
+		sourceColumn: hora_fim_reserva
+
+		annotation SummarizationSetBy = Automatic
+
+	column codigo_loja_retirada
+		dataType: string
+		lineageTag: de0cb98e-a345-45c1-ae9f-e7b851a45889
+		summarizeBy: none
+		sourceColumn: codigo_loja_retirada
+
+		annotation SummarizationSetBy = Automatic
+
+	column id
+		dataType: string
+		lineageTag: bb16ff6d-0b23-4861-a2de-7b77e51e046a
+		summarizeBy: none
+		sourceColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column origem
+		dataType: string
+		lineageTag: 8b798853-dd4f-4265-bd99-46646da33ecb
+		summarizeBy: none
+		sourceColumn: origem
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria
+		dataType: string
+		lineageTag: 18c17651-b6c3-4ef3-a2ef-2ed4d09a8afe
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tipo =
+			IF(
+			    LEFT('fLocação'[id],2)="R0", "RES", "RA")
+		lineageTag: 16afb9f0-32d0-440b-b76e-71960f901ded
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column extras
+		dataType: double
+		lineageTag: 6c7411b3-9bbf-4751-bb05-7932921a2fe8
+		summarizeBy: sum
+		sourceColumn: extras
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column diarias
+		dataType: int64
+		formatString: 0
+		lineageTag: 2b4aa6d0-ffb2-4d1a-a0fa-89c04b967a28
+		summarizeBy: sum
+		sourceColumn: diarias
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Valor Diária Total' = 'fLocação'[valor_total]/'fLocação'[diarias]
+		lineageTag: 8e8d1532-f7c6-4d4b-8f40-58064ab96e68
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column valor_diarias
+		dataType: double
+		lineageTag: 8cdca183-bb85-46ef-86cb-43fdd7765d19
+		summarizeBy: sum
+		sourceColumn: valor_diarias
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column valor_locacao
+		dataType: double
+		lineageTag: 1c32cb7d-b830-440f-bd20-ff8ffe5dfe87
+		summarizeBy: sum
+		sourceColumn: valor_locacao
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column valor_total
+		dataType: double
+		lineageTag: be20ffd7-5c0d-4e4a-a997-a52f5668a108
+		summarizeBy: sum
+		sourceColumn: valor_total
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column valor_prorata = (('fLocação'[valor_locacao] -'fLocação'[extras])/'fLocação'[diarias])*[Locação]
+		lineageTag: 67d653f5-d3d3-49e7-90e1-907ed58c2d84
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column valor_prorata2 = 'fLocação'[Valor Diária Total]*'fLocação'[Locação]
+		lineageTag: 15bb371b-9120-470a-b38a-a3ac19890544
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pre-pagamento
+		dataType: string
+		lineageTag: 373574cf-90e3-4133-9f02-03fe12ada971
+		summarizeBy: none
+		sourceColumn: pre-pagamento
+
+		annotation SummarizationSetBy = Automatic
+
+	column valor_prorata_extras = ('fLocação'[extras]/'fLocação'[diarias])*[Locação]
+		lineageTag: 5e3f6b86-2cf0-4ec1-977e-d996f41d9ce8
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'TIPO NEGOCIO'
+		dataType: string
+		lineageTag: 74333e24-ec7e-47e4-aa3a-05c080464118
+		summarizeBy: none
+		sourceColumn: TIPO NEGOCIO
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_reserva
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 5f90330d-c3a1-41e6-8a44-cbe90cd4d048
+		summarizeBy: none
+		sourceColumn: data_reserva
+
+		variation Variation
+			isDefault
+			relationship: 40f2750d-d67e-436b-8b57-92d29142a8ae
+			defaultHierarchy: LocalDateTable_9c9b70af-f48a-449e-9c0c-62cee633187f.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column valor_prorata_extras_reserva = ('fLocação'[extras reserva]/'fLocação'[diarias])*[Locação]
+		lineageTag: 1fcd869e-9354-4112-a036-07ab546bb47a
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column hora_reserva
+		dataType: int64
+		formatString: 0
+		lineageTag: ab5d2990-4df1-4cd2-b41e-6e9345ff583c
+		summarizeBy: sum
+		sourceColumn: hora_reserva
+
+		annotation SummarizationSetBy = Automatic
+
+	column cdp
+		dataType: string
+		lineageTag: 7d8280ba-291c-4955-8028-750a1018ccc1
+		summarizeBy: none
+		sourceColumn: cdp
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'EXTRAS RESERVA'
+		dataType: int64
+		formatString: 0
+		lineageTag: 0dc44cf9-faf1-4fc1-b9b4-00667cc15452
+		summarizeBy: sum
+		sourceColumn: EXTRAS RESERVA
+
+		annotation SummarizationSetBy = Automatic
+
+	column canais =
+			
+			VAR _origem =
+			    UPPER( TRIM ( 'fLocação'[origem] ) )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        _origem IN { "WEBAP", "FOCXM" }, "Canais digitais",
+			        _origem IN { "REZ", "WPP" },      "Central",
+			        NOT ISBLANK ( _origem ),          "Outras origens",
+			        BLANK()
+			    )
+		lineageTag: fa2c6723-8047-4564-a4f8-c9d00407bbca
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fLocação-481e6059-57d5-45b5-84c0-a40ea4c08cdf = m
+		mode: import
+		source = ```
+				let
+				   
+				    Fonte = Odbc.DataSource("Driver={PostgreSQL Unicode(x64)}; Server=focobi01.cvgc7yeubgns.us-east-1.rds.amazonaws.com; Port=5432; Database=foco_bi", [HierarchicalNavigation=true]),
+				    foco_bi_Database = Fonte{[Name="foco_bi",Kind="Database"]}[Data],
+				    public_Schema = foco_bi_Database{[Name="public",Kind="Schema"]}[Data],
+				    dmt_locacao = public_Schema{[Name="dmt_locacao",Kind="Table"]}[Data],
+				    #"Tipo Alterado3" = Table.TransformColumnTypes(dmt_locacao,{{"data_reserva", type date}}),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Tipo Alterado3",{{"data_inicio_reserva", type number}, {"data_fim_reserva", type number}}),
+				    #"Personalização Adicionada" = Table.AddColumn(#"Tipo Alterado", "RangeDatas", each {[data_inicio_reserva]..[data_fim_reserva]}),
+				    #"RangeDatas Expandido" = Table.ExpandListColumn(#"Personalização Adicionada", "RangeDatas"),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"RangeDatas Expandido",{{"RangeDatas", Int64.Type}}),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Tipo Alterado1",{"id_tarifa"}),
+				    #"Tipo Alterado2" = Table.TransformColumnTypes(#"Colunas Removidas",{{"data_inicio_reserva", type date}, {"data_fim_reserva", type date}, {"RangeDatas", type date}}),
+				    #"Colunas Renomeadas" = Table.RenameColumns(#"Tipo Alterado2",{{"id_reserva", "id"}, {"id_loja_retirada", "codigo_loja_retirada"}, {"id_origem", "origem"}, {"categoria_veiculo", "categoria"}})
+				in
+				    #"Colunas Renomeadas"
+				```
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "2ba78eb1bfa1d3f34c3f",
+  "position": {
+    "x": 123.98823189293063,
+    "y": 192.25141574409469,
+    "z": 9000,
+    "height": 445.80038433413262,
+    "width": 519.63607298947329,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fLocação"
+                    }
+                  },
+                  "Property": "id"
+                }
+              },
+              "queryRef": "fLocação.id",
+              "nativeQueryRef": "id"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Valor RA"
+                }
+              },
+              "queryRef": "Medidas.Valor RA",
+              "nativeQueryRef": "Valor RA"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Valor Agregado Operações RA"
+                }
+              },
+              "queryRef": "Medidas.Valor Agregado RA",
+              "nativeQueryRef": "Valor Agregado RA"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Valor Agregado Reserva RA"
+                }
+              },
+              "queryRef": "Medidas.Valor Agregado Reserva RA",
+              "nativeQueryRef": "Valor Agregado Reserva RA"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

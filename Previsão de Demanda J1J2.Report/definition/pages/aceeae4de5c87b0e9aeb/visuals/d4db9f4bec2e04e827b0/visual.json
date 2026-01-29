@@ -1,0 +1,145 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "d4db9f4bec2e04e827b0",
+  "position": {
+    "x": 0,
+    "y": 151.85075591381391,
+    "z": 4000,
+    "height": 119.80885328979814,
+    "width": 1218.9854259136439,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fLocação"
+                    }
+                  },
+                  "Property": "origem"
+                }
+              },
+              "queryRef": "fLocação.origem",
+              "nativeQueryRef": "origem",
+              "active": true
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "DMA Acumulado Reserva Final RA (Denominador só diarias RA)"
+                }
+              },
+              "queryRef": "Medidas.DMA Acumulado Reserva Final (total Diárias RAC sem filtro origem)",
+              "nativeQueryRef": "DMA Acumulado Reserva Final",
+              "displayName": "DMA Acumulado Reserva Final"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "DMA Projetado Reserva Final (Denominador com variação de Origem)"
+                }
+              },
+              "queryRef": "Medidas.DMA Projetado Reserva Final (Denominador sem filtro de Origem)",
+              "nativeQueryRef": "DMA Projetado Reserva Final",
+              "displayName": "DMA Projetado Reserva Final"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "DMA RES Orç."
+                }
+              },
+              "queryRef": "Medidas.DMA RES Orç.",
+              "nativeQueryRef": "DMA RES Orç."
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "% atingimento Proj_Orç"
+                }
+              },
+              "queryRef": "Medidas.% atingimento Proj_Orç",
+              "nativeQueryRef": "% atingimento",
+              "displayName": "% atingimento"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Fat. Agregado Reserva Projetada"
+                }
+              },
+              "queryRef": "Medidas.Fat. Agregado Reserva Projetada",
+              "nativeQueryRef": "Fat. Agregado Reserva Projetada"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Fat. Agregado Orç. (RES)"
+                }
+              },
+              "queryRef": "Medidas.Fat. Agregado Orç. (RES)",
+              "nativeQueryRef": "Fat. Agregado Orç. (RES)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "% atingimento Fat. Agregado RES Projetado_Orç"
+                }
+              },
+              "queryRef": "Medidas.% atingimento Fat. Agregado RES Projetado_Orç",
+              "nativeQueryRef": "% atingimento1",
+              "displayName": "% atingimento"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

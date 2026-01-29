@@ -1,0 +1,146 @@
+table dmt_conversao_protecoes
+	lineageTag: 883016ef-5e70-4c95-8da2-ba359800795b
+
+	column contrato
+		dataType: string
+		lineageTag: 529fdfed-4d33-4786-87a4-c94e5518201e
+		summarizeBy: none
+		sourceColumn: contrato
+
+		annotation SummarizationSetBy = Automatic
+
+	column loja
+		dataType: string
+		lineageTag: 4d5e3ce3-3a7d-4c7e-bc38-2ec64e15cde4
+		summarizeBy: none
+		sourceColumn: loja
+
+		annotation SummarizationSetBy = Automatic
+
+	column abertura
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 736ea050-8428-4b76-a704-ca249130e648
+		summarizeBy: none
+		sourceColumn: abertura
+
+		variation Variation
+			isDefault
+			relationship: cad65a62-ed51-4ea6-a77f-52088bd0b3d9
+			defaultHierarchy: LocalDateTable_989d1454-f781-4c88-bcb5-bb14f389effa.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column hora
+		dataType: int64
+		formatString: 0
+		lineageTag: 59b94835-76f0-4906-bef3-40fa495fc739
+		summarizeBy: sum
+		sourceColumn: hora
+
+		annotation SummarizationSetBy = Automatic
+
+	column fechamento
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 84eadf20-0d21-4a72-a07b-867d0bf259e6
+		summarizeBy: none
+		sourceColumn: fechamento
+
+		variation Variation
+			isDefault
+			relationship: 49baec8d-eff8-4c45-84ed-ccfba7adc364
+			defaultHierarchy: LocalDateTable_90908071-2fc7-4cd9-966d-b7c92927492c.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column veiculo
+		dataType: string
+		lineageTag: cc8d92b4-6c2e-4d42-a8a5-0363a060a69f
+		summarizeBy: none
+		sourceColumn: veiculo
+
+		annotation SummarizationSetBy = Automatic
+
+	column opcional
+		dataType: string
+		lineageTag: 9d15211e-3d8f-4eaa-ba56-83c5adc7eb6a
+		summarizeBy: none
+		sourceColumn: opcional
+
+		annotation SummarizationSetBy = Automatic
+
+	column cdp
+		dataType: string
+		lineageTag: 06ec3564-5068-423f-a863-27de9667a25a
+		summarizeBy: none
+		sourceColumn: cdp
+
+		annotation SummarizationSetBy = Automatic
+
+	column dias
+		dataType: int64
+		formatString: 0
+		lineageTag: 33eca702-9603-41b2-82c3-a1950ddce226
+		summarizeBy: sum
+		sourceColumn: dias
+
+		annotation SummarizationSetBy = Automatic
+
+	column desconto
+		dataType: double
+		lineageTag: 014c5e66-7674-4881-a533-c8641754ac0a
+		summarizeBy: sum
+		sourceColumn: desconto
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column valor_dia
+		dataType: double
+		lineageTag: d2bbbb48-a539-410b-975b-97600539b937
+		summarizeBy: sum
+		sourceColumn: valor_dia
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column valor_total
+		dataType: double
+		lineageTag: 513766b7-b91c-4ec0-9649-a00113e334f8
+		summarizeBy: sum
+		sourceColumn: valor_total
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column premiavel
+		dataType: string
+		lineageTag: 3d0f6d3b-2a42-4b1d-a90d-31134c0a6904
+		summarizeBy: none
+		sourceColumn: premiavel
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria_reserva
+		dataType: string
+		lineageTag: b30f0798-0500-4bc8-9935-d2d40abb3092
+		summarizeBy: none
+		sourceColumn: categoria_reserva
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dmt_conversao_protecoes = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.DataSource("Driver={PostgreSQL Unicode(x64)}; Server=focobi01.cvgc7yeubgns.us-east-1.rds.amazonaws.com; Port=5432; Database=foco_bi", [HierarchicalNavigation=true]),
+				    foco_bi_Database = Source{[Name="foco_bi",Kind="Database"]}[Data],
+				    public_Schema = foco_bi_Database{[Name="public",Kind="Schema"]}[Data],
+				    dmt_conversao_protecoes_Table = public_Schema{[Name="dmt_conversao_protecoes",Kind="Table"]}[Data]
+				in
+				    dmt_conversao_protecoes_Table
+

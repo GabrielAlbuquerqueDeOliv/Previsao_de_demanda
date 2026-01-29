@@ -1,0 +1,27 @@
+table DimLoja
+	lineageTag: b2897d1a-eee4-485b-ae56-d19bf64ad173
+
+	column Loja
+		lineageTag: 085772a5-5736-4a5d-b234-bb0f0c376beb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Loja]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimLoja = calculated
+		mode: import
+		source = ```
+				
+				// Tabela criada para conseguir conectar a tabela fLocação e fOrçamento, através da criação da tabela auxiliar entre dmt_conversao_protecoes[loja] e fOrçamento[loja]
+				DISTINCT (
+				    UNION (
+				        SELECTCOLUMNS(dmt_conversao_protecoes,   "Loja", dmt_conversao_protecoes[loja]),
+				        SELECTCOLUMNS('fOrçamento', "Loja", 'fOrçamento'[Loja])
+				    )
+				)
+				
+				```
+
+	annotation PBI_Id = 74d4eb47e2614313a0e96bbd648e8c30
+

@@ -1,0 +1,122 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "4c9a8274a520600b4c6b",
+  "position": {
+    "x": 22.611367127496127,
+    "y": 148.44854070660509,
+    "z": 8000,
+    "height": 147.46543778801845,
+    "width": 890.69124423963137,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Columns": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dCalendario"
+                    }
+                  },
+                  "Property": "Nome mês"
+                }
+              },
+              "queryRef": "dCalendario.Nome mês",
+              "nativeQueryRef": "Nome mês",
+              "active": true
+            }
+          ]
+        },
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fLocação"
+                    }
+                  },
+                  "Property": "canais"
+                }
+              },
+              "queryRef": "fLocação.canais",
+              "nativeQueryRef": "canais",
+              "active": true
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "sValor Agregado RA (Switch)"
+                }
+              },
+              "queryRef": "Medidas.sValor Agregado RA (Switch)",
+              "nativeQueryRef": "Valor Agregado RA",
+              "displayName": "Valor Agregado RA"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "s% Valor Agregado RA vs Orç."
+                }
+              },
+              "queryRef": "Medidas.s% Valor Agregado RA vs Orç.",
+              "nativeQueryRef": "Valor Agregado vs Orçamento",
+              "displayName": "Valor Agregado vs Orçamento"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Fat. Agregado Orç. (Origem)"
+                }
+              },
+              "queryRef": "Medidas.Fat. Agregado Orç. (Origem)",
+              "nativeQueryRef": "Fat. Agregado Orç.",
+              "displayName": "Fat. Agregado Orç."
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "subTotals": [
+        {
+          "properties": {
+            "columnSubtotals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

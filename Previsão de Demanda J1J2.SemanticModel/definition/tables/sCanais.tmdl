@@ -1,0 +1,22 @@
+table sCanais
+	lineageTag: 4d08cbde-b086-45e9-9675-bba7525be670
+
+	column Indicador
+		dataType: string
+		lineageTag: af2878c4-633e-444d-b48b-2571cea83b9d
+		summarizeBy: none
+		sourceColumn: Indicador
+
+		annotation SummarizationSetBy = Automatic
+
+	partition sCanais = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45Wck7MS8wsVkjJTM8sATKUYnWAYql5JUWJOWC2fymQWayQX5SZnpoHlI4FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Indicador = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Indicador", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

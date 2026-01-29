@@ -1,0 +1,53 @@
+table RefreshTime
+	lineageTag: 01a0e9d0-d33e-4c95-9c03-33c6c9e7d23a
+
+	column DataHora
+		dataType: string
+		lineageTag: d9f1332f-9125-4a02-b996-5fa5471461a3
+		summarizeBy: none
+		sourceColumn: DataHora
+
+		annotation SummarizationSetBy = Automatic
+
+	column Data
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 2b527f6c-70d9-405f-82c9-30f9ad0d8978
+		summarizeBy: none
+		sourceColumn: Data
+
+		variation Variation
+			isDefault
+			relationship: 57e06a8f-91bf-47ac-9098-c9ae0b470ebc
+			defaultHierarchy: LocalDateTable_8bb308f9-e50b-4899-a2db-83fc793adf92.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Hora
+		dataType: dateTime
+		formatString: Long Time
+		lineageTag: 75a379fd-3ed7-43f7-b5f6-eba58477f1ec
+		summarizeBy: none
+		sourceColumn: Hora
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	partition RefreshTime-29d1f0cf-d93e-4d20-9e85-b71effd671f2 = m
+		mode: import
+		source =
+				let
+				    Fonte = DateTime.LocalNow(),
+				    #"Convertido para Tabela" = #table(1, {{Fonte}}),
+				    #"Coluna Duplicada" = Table.DuplicateColumn(#"Convertido para Tabela", "Column1", "Column1 - Copiar"),
+				    #"Coluna Duplicada1" = Table.DuplicateColumn(#"Coluna Duplicada", "Column1 - Copiar", "Column1 - Copiar - Copiar"),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Coluna Duplicada1",{{"Column1 - Copiar", type date}, {"Column1 - Copiar - Copiar", type time}}),
+				    #"Colunas Renomeadas" = Table.RenameColumns(#"Tipo Alterado",{{"Column1", "DataHora"}, {"Column1 - Copiar", "Data"}, {"Column1 - Copiar - Copiar", "Hora"}})
+				in
+				    #"Colunas Renomeadas"
+
+	annotation PBI_ResultType = Table
+

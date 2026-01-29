@@ -1,0 +1,65 @@
+table fOrçamento
+	lineageTag: d2a7e542-4d03-4e2d-87db-afa91ef3ad4f
+
+	column Indicador
+		dataType: string
+		lineageTag: 6246f564-0d17-4fe1-b458-0883ad02955f
+		summarizeBy: none
+		sourceColumn: Indicador
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mês
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f4109f59-5251-40a1-9044-23c3674a6662
+		summarizeBy: none
+		sourceColumn: Mês
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Valor
+		dataType: double
+		lineageTag: 62ee4dfc-7a56-47d4-a788-b47e01e2d760
+		summarizeBy: sum
+		sourceColumn: Valor
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Loja
+		dataType: string
+		lineageTag: 87e8cc1c-ca88-4efe-8d23-8b8b9fdd59d6
+		summarizeBy: none
+		sourceColumn: Loja
+
+		annotation SummarizationSetBy = Automatic
+
+	column Conta
+		dataType: string
+		lineageTag: 251c110b-6879-4ef4-a864-52bec2aeedee
+		summarizeBy: none
+		sourceColumn: Conta
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fOrçamento-29f59157-900e-4c9d-adae-093b1dc9b5a0 = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\Users\Administrator\OneDrive - Foco Aluguel de Carros\BI\Files\Base Dados BI.xlsx"), null, true),
+				    TbOrçado_Table = Fonte{[Item="TbOrçado",Kind="Table"]}[Data],
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(TbOrçado_Table,{{"Indicador", type text}, {"Conta", type text}, {"Loja", type text}, {"jan/23", type number}, {"fev/23", type number}, {"mar/23", type number}, {"abr/23", type number}, {"mai/23", type number}, {"jun/23", type number}, {"jul/23", type number}, {"ago/23", type number}, {"set/23", type number}, {"out/23", type number}, {"nov/23", type number}, {"dez/23", type number}}),
+				    #"Colunas Não Dinâmicas" = Table.UnpivotOtherColumns(#"Tipo Alterado1", {"Indicador", "Conta", "Loja"}, "Atributo", "Valor"),
+				    #"Colunas Renomeadas" = Table.RenameColumns(#"Colunas Não Dinâmicas",{{"Atributo", "Mês"}}),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Colunas Renomeadas",{{"Mês", type date}, {"Valor", type number}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navegação
+

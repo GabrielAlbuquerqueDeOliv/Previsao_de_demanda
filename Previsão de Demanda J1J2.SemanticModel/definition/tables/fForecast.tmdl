@@ -1,0 +1,53 @@
+table fForecast
+	lineageTag: af7dbf11-8258-4298-9d11-354923c8488f
+
+	column Loja
+		dataType: string
+		lineageTag: c06f554d-1099-42c3-bdc1-8420b32d8917
+		summarizeBy: none
+		sourceColumn: Loja
+
+		annotation SummarizationSetBy = Automatic
+
+	column Data
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d149abe2-e3a5-4621-906e-44221f6825a3
+		summarizeBy: none
+		sourceColumn: Data
+
+		variation Variation
+			isDefault
+			relationship: a9e8286d-68be-463f-983c-6c7128881eab
+			defaultHierarchy: LocalDateTable_ccd259ee-e471-45ce-b1b4-ad7adbc9e9c5.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Forecast
+		dataType: double
+		lineageTag: a4d1bff4-31d2-48d9-811c-af137b2464d8
+		summarizeBy: sum
+		sourceColumn: Forecast
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fForecast-edecce1b-301a-4f71-8835-39fcc2d19121 = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\Administrator\OneDrive - Foco Aluguel de Carros\BI\Files\Base Dados BI.xlsx"), null, true),
+				    TbForecast_Table = Source{[Item="TbForecast",Kind="Table"]}[Data],
+				    Personalizar1 = Table.UnpivotOtherColumns(TbForecast_Table, {"Loja"}, "Attribute", "Value"),
+				    Personalizar2 = Table.SelectRows(#"Personalizar1", each true),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(Personalizar2,{{"Attribute", type date}}),
+				    #"Colunas Renomeadas" = Table.RenameColumns(#"Tipo Alterado",{{"Attribute", "Data"}, {"Value", "Forecast"}}),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Colunas Renomeadas",{{"Forecast", type number}})
+				in
+				    #"Tipo Alterado1"
+
+	annotation PBI_ResultType = Table
+

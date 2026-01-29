@@ -1,0 +1,51 @@
+table fFrota_Projetada
+	lineageTag: 945f19d0-558e-4e65-b5cb-9934ddfa589b
+
+	column Loja
+		dataType: string
+		lineageTag: d0327982-fc77-430d-a9f9-269be019d849
+		summarizeBy: none
+		sourceColumn: Loja
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: e476c4ee-98b0-4d91-a67b-c0549f5a44af
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Valor
+		dataType: double
+		lineageTag: 4ceb74d1-b21e-428c-b20a-5e656015df94
+		summarizeBy: sum
+		sourceColumn: Valor
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fFrota_Projetada = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\Users\Administrator\OneDrive - Foco Aluguel de Carros\Documentos\Frota Projetada\Frota Projetada.xlsx"), null, true),
+				    Planilha1_Sheet = Fonte{[Item="Planilha1",Kind="Sheet"]}[Data],
+				    #"Tipo Alterado" = Table.TransformColumnTypes(Planilha1_Sheet,{{"Column1", type text}, {"Column2", type any}, {"Column3", type any}, {"Column4", type any}, {"Column5", type any}, {"Column6", type any}, {"Column7", type any}, {"Column8", type any}, {"Column9", type any}, {"Column10", type any}, {"Column11", type any}, {"Column12", type any}, {"Column13", type any}, {"Column14", type any}, {"Column15", type any}, {"Column16", type any}, {"Column17", type any}, {"Column18", type any}, {"Column19", type any}, {"Column20", type any}, {"Column21", type any}, {"Column22", type any}, {"Column23", type any}, {"Column24", type any}, {"Column25", type any}, {"Column26", type any}, {"Column27", type any}, {"Column28", type any}, {"Column29", type any}, {"Column30", type any}, {"Column31", type any}, {"Column32", type any}, {"Column33", type any}, {"Column34", type any}, {"Column35", type any}, {"Column36", type any}, {"Column37", type any}, {"Column38", type any}, {"Column39", type any}, {"Column40", type any}, {"Column41", type any}, {"Column42", type any}, {"Column43", type any}, {"Column44", type any}, {"Column45", type any}, {"Column46", type any}, {"Column47", type any}, {"Column48", type any}, {"Column49", type any}, {"Column50", type any}, {"Column51", type any}, {"Column52", type any}, {"Column53", type any}, {"Column54", type any}, {"Column55", type any}, {"Column56", type any}, {"Column57", type any}, {"Column58", type any}, {"Column59", type any}, {"Column60", type any}, {"Column61", type any}, {"Column62", type any}, {"Column63", type any}, {"Column64", type any}, {"Column65", type any}, {"Column66", type any}, {"Column67", type any}, {"Column68", type any}, {"Column69", type any}, {"Column70", type any}, {"Column71", type any}, {"Column72", type any}, {"Column73", type any}, {"Column74", type any}, {"Column75", type any}, {"Column76", type any}, {"Column77", type any}, {"Column78", type any}, {"Column79", type any}, {"Column80", type any}, {"Column81", type any}, {"Column82", type any}, {"Column83", type any}, {"Column84", type any}, {"Column85", type any}, {"Column86", type any}, {"Column87", type any}, {"Column88", type any}, {"Column89", type any}, {"Column90", type any}, {"Column91", type any}, {"Column92", type any}, {"Column93", type any}, {"Column94", type any}, {"Column95", type any}, {"Column96", type any}, {"Column97", type any}, {"Column98", type any}, {"Column99", type any}, {"Column100", type any}, {"Column101", type any}, {"Column102", type any}, {"Column103", type any}, {"Column104", type any}, {"Column105", type any}, {"Column106", type any}, {"Column107", type any}, {"Column108", type any}, {"Column109", type any}, {"Column110", type any}, {"Column111", type any}, {"Column112", type any}, {"Column113", type any}, {"Column114", type any}, {"Column115", type any}, {"Column116", type any}, {"Column117", type any}, {"Column118", type any}, {"Column119", type any}, {"Column120", type any}, {"Column121", type any}, {"Column122", type any}, {"Column123", type any}, {"Column124", type any}, {"Column125", type any}, {"Column126", type any}, {"Column127", type any}, {"Column128", type any}, {"Column129", type any}, {"Column130", type any}, {"Column131", type any}, {"Column132", type any}, {"Column133", type any}, {"Column134", type any}, {"Column135", type any}, {"Column136", type any}, {"Column137", type any}, {"Column138", type any}, {"Column139", type any}, {"Column140", type any}, {"Column141", type any}, {"Column142", type any}, {"Column143", type any}, {"Column144", type any}, {"Column145", type any}, {"Column146", type any}, {"Column147", type any}, {"Column148", type any}, {"Column149", type any}, {"Column150", type any}, {"Column151", type any}, {"Column152", type any}, {"Column153", type any}}),
+				    #"Linhas Superiores Removidas" = Table.Skip(#"Tipo Alterado",1),
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(#"Linhas Superiores Removidas", [PromoteAllScalars=true]),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"Loja", type text}, {"01/01/2024", type number}, {"02/01/2024", type number}, {"03/01/2024", type number}, {"04/01/2024", type number}, {"05/01/2024", type number}, {"06/01/2024", type number}, {"07/01/2024", type number}, {"08/01/2024", type number}, {"09/01/2024", type number}, {"10/01/2024", type number}, {"11/01/2024", type number}, {"12/01/2024", type number}, {"13/01/2024", type number}, {"14/01/2024", type number}, {"15/01/2024", type number}, {"16/01/2024", type number}, {"17/01/2024", type number}, {"18/01/2024", type number}, {"19/01/2024", type number}, {"20/01/2024", type number}, {"21/01/2024", type number}, {"22/01/2024", type number}, {"23/01/2024", type number}, {"24/01/2024", type number}, {"25/01/2024", type number}, {"26/01/2024", type number}, {"27/01/2024", type number}, {"28/01/2024", type number}, {"29/01/2024", type number}, {"30/01/2024", type number}, {"31/01/2024", type number}, {"01/02/2024", type number}, {"02/02/2024", type number}, {"03/02/2024", type number}, {"04/02/2024", type number}, {"05/02/2024", type number}, {"06/02/2024", type number}, {"07/02/2024", type number}, {"08/02/2024", type number}, {"09/02/2024", type number}, {"10/02/2024", type number}, {"11/02/2024", type number}, {"12/02/2024", type number}, {"13/02/2024", type number}, {"14/02/2024", type number}, {"15/02/2024", type number}, {"16/02/2024", type number}, {"17/02/2024", type number}, {"18/02/2024", type number}, {"19/02/2024", type number}, {"20/02/2024", type number}, {"21/02/2024", type number}, {"22/02/2024", type number}, {"23/02/2024", type number}, {"24/02/2024", type number}, {"25/02/2024", type number}, {"26/02/2024", type number}, {"27/02/2024", type number}, {"28/02/2024", type number}, {"29/02/2024", type number}, {"01/03/2024", type number}, {"02/03/2024", type number}, {"03/03/2024", type number}, {"04/03/2024", type number}, {"05/03/2024", type number}, {"06/03/2024", type number}, {"07/03/2024", type number}, {"08/03/2024", type number}, {"09/03/2024", type number}, {"10/03/2024", type number}, {"11/03/2024", type number}, {"12/03/2024", type number}, {"13/03/2024", type number}, {"14/03/2024", type number}, {"15/03/2024", type number}, {"16/03/2024", type number}, {"17/03/2024", type number}, {"18/03/2024", type number}, {"19/03/2024", type number}, {"20/03/2024", type number}, {"21/03/2024", type number}, {"22/03/2024", type number}, {"23/03/2024", type number}, {"24/03/2024", type number}, {"25/03/2024", type number}, {"26/03/2024", type number}, {"27/03/2024", type number}, {"28/03/2024", type number}, {"29/03/2024", type number}, {"30/03/2024", type number}, {"31/03/2024", type number}, {"01/04/2024", type number}, {"02/04/2024", type number}, {"03/04/2024", type number}, {"04/04/2024", type number}, {"05/04/2024", type number}, {"06/04/2024", type number}, {"07/04/2024", type number}, {"08/04/2024", type number}, {"09/04/2024", type number}, {"10/04/2024", type number}, {"11/04/2024", type number}, {"12/04/2024", type number}, {"13/04/2024", type number}, {"14/04/2024", type number}, {"15/04/2024", type number}, {"16/04/2024", type number}, {"17/04/2024", type number}, {"18/04/2024", type number}, {"19/04/2024", type number}, {"20/04/2024", type number}, {"21/04/2024", type number}, {"22/04/2024", type number}, {"23/04/2024", type number}, {"24/04/2024", type number}, {"25/04/2024", type number}, {"26/04/2024", type number}, {"27/04/2024", type number}, {"28/04/2024", type number}, {"29/04/2024", Int64.Type}, {"30/04/2024", type number}, {"01/05/2024", type number}, {"02/05/2024", type number}, {"03/05/2024", type number}, {"04/05/2024", type number}, {"05/05/2024", type number}, {"06/05/2024", type number}, {"07/05/2024", type number}, {"08/05/2024", type number}, {"09/05/2024", type number}, {"10/05/2024", type number}, {"11/05/2024", type number}, {"12/05/2024", type number}, {"13/05/2024", type number}, {"14/05/2024", type number}, {"15/05/2024", type number}, {"16/05/2024", type number}, {"17/05/2024", type number}, {"18/05/2024", type number}, {"19/05/2024", type number}, {"20/05/2024", type number}, {"21/05/2024", type number}, {"22/05/2024", type number}, {"23/05/2024", type number}, {"24/05/2024", type number}, {"25/05/2024", type number}, {"26/05/2024", type number}, {"27/05/2024", type number}, {"28/05/2024", type number}, {"29/05/2024", type number}, {"30/05/2024", type number}, {"31/05/2024", type number}}),
+				    #"Outras Colunas Não Dinâmicas" = Table.UnpivotOtherColumns(#"Tipo Alterado1", {"Loja"}, "Date", "Valor"),
+				    #"Tipo Alterado2" = Table.TransformColumnTypes(#"Outras Colunas Não Dinâmicas",{{"Date", type date}, {"Valor", type number}})
+				in
+				    #"Tipo Alterado2"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navegação
+

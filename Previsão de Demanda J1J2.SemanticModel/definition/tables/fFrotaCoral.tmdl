@@ -1,0 +1,84 @@
+table fFrotaCoral
+	lineageTag: 5378d19f-aed6-4fbe-a2bf-27a94b15a254
+
+	column type
+		dataType: int64
+		formatString: 0
+		lineageTag: b3c4a0a3-111d-4e34-9fd7-385682e33b9c
+		summarizeBy: sum
+		sourceColumn: type
+
+		annotation SummarizationSetBy = Automatic
+
+	column STATUS
+		dataType: string
+		lineageTag: 6a8ed06f-ccee-4047-8a33-41b87b331ae5
+		summarizeBy: none
+		sourceColumn: STATUS
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'LOJA ATUAL'
+		dataType: string
+		lineageTag: 67bc95a5-b6c0-4e48-a69a-2e3c34bfd461
+		summarizeBy: none
+		sourceColumn: LOJA ATUAL
+
+		annotation SummarizationSetBy = Automatic
+
+	column PLACA
+		dataType: string
+		lineageTag: 9032efb6-7861-445e-a573-e4e4a9dedddc
+		summarizeBy: none
+		sourceColumn: PLACA
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle_class_id
+		dataType: string
+		lineageTag: 9458c19c-6065-4951-8a39-048dcbdf6f95
+		summarizeBy: none
+		sourceColumn: vehicle_class_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column NAME
+		dataType: string
+		lineageTag: afa134e9-57b6-4e52-a844-ca51d2fa9018
+		summarizeBy: none
+		sourceColumn: NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column FINALIDADE
+		dataType: string
+		lineageTag: f868f466-0643-4dfd-b643-5c50b8939acb
+		summarizeBy: none
+		sourceColumn: FINALIDADE
+
+		annotation SummarizationSetBy = Automatic
+
+	column vistoria
+		dataType: string
+		lineageTag: 70dbb25c-2f88-4842-8324-49941c573ff0
+		summarizeBy: none
+		sourceColumn: vistoria
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fFrotaCoral-814078b0-2db5-4671-ba3c-c09715635523 = m
+		mode: import
+		source =
+				let
+				    Fonte = Odbc.DataSource("Driver={PostgreSQL Unicode(x64)}; Server=focobi01.cvgc7yeubgns.us-east-1.rds.amazonaws.com; Port=5432; Database=foco_bi", [HierarchicalNavigation=true]),
+				    foco_bi_Database = Fonte{[Name="foco_bi",Kind="Database"]}[Data],
+				    public_Schema = foco_bi_Database{[Name="public",Kind="Schema"]}[Data],
+				    dmt_prtfut_frota = public_Schema{[Name="dmt_prtfut_frota",Kind="Table"]}[Data],
+				    #"Colunas Renomeadas" = Table.RenameColumns(dmt_prtfut_frota,{{"id_loja", "LOJA ATUAL"}, {"placa_veiculo", "PLACA"}, {"categoria_veiculo", "vehicle_class_id"}, {"modelo_veiculo", "NAME"}}),
+				    #"Colunas Renomeadas1" = Table.RenameColumns(#"Colunas Renomeadas",{{"status_veiculo", "STATUS"},{"tipo", "type"},  {"finalidade_veiculo", "FINALIDADE"}}),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Colunas Renomeadas1",{"numero_chassi", "data_devolucao", "km_veiculo", "mensalidade", "mensalidade_reajustada", "data_desativacao", "data_desmobilizacao"})
+				in
+				    #"Colunas Removidas"
+
+	annotation PBI_ResultType = Table
+

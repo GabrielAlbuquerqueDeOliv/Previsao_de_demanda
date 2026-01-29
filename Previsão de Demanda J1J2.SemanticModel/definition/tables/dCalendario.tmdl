@@ -1,0 +1,73 @@
+table dCalendario
+	lineageTag: 3da0413c-6c9b-4f06-8fa2-1996c3ff8f06
+
+	column Date
+		formatString: Short Date
+		lineageTag: 68f1ea1e-9fa0-4788-bbef-eab264303faa
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		variation Variation
+			isDefault
+			relationship: ca5ca920-9344-4da9-8bb0-9ab9415e483e
+			defaultHierarchy: LocalDateTable_76c6188a-906c-4e35-b4a9-78e7a869031e.'Date Hierarchy'
+
+		changedProperty = DataType
+
+		changedProperty = FormatString
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Dia = day('dCalendario'[Date])
+		formatString: 0
+		lineageTag: eaffe1a7-1bc1-4cad-8a51-ce6f73e07e0d
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mês = MONTH('dCalendario'[Date])
+		formatString: 0
+		lineageTag: d11fd126-9059-4e74-a439-4014132e3e58
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ano = YEAR('dCalendario'[Date])
+		formatString: 0
+		lineageTag: 148afb21-7328-45be-88c1-5a457f6dfd47
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nome mês' = ```
+			
+			 (IF('dCalendario'[Mês]=1, "Jan",
+			     IF('dCalendario'[Mês]=2, "Fev",
+			      IF('dCalendario'[Mês]=3, "Mar",
+			       IF('dCalendario'[Mês]=4, "Abr",
+			        IF('dCalendario'[Mês]=5, "Mai",
+			         IF('dCalendario'[Mês]=6, "Jun",
+			            IF('dCalendario'[Mês]=7, "Jul",
+			                IF('dCalendario'[Mês]=8, "Ago",
+			                     IF('dCalendario'[Mês]=9, "Set",
+			                        IF('dCalendario'[Mês]=10, "Out",
+			                            IF('dCalendario'[Mês]=11, "Nov",
+			                                "Dez"))))))))))))
+			```
+		lineageTag: 7e090163-9ccb-497b-b966-34337d9616bc
+		summarizeBy: none
+		sortByColumn: Mês
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dCalendario-67c9095f-3245-4d0f-8e7c-1f2406e7c18f = calculated
+		mode: import
+		source = CALENDAR(min(fReservas[Data da Reserva]), max('fLocação'[data_fim_reserva]))
+
+	annotation PBI_Id = 868ce8c0629d40a5b837cfc026b47fc4
+

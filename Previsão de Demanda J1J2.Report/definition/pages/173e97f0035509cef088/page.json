@@ -1,0 +1,104 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "173e97f0035509cef088",
+  "displayName": "Racional meta",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "objects": {
+    "outspace": [
+      {
+        "properties": {
+          "image": {
+            "image": {
+              "name": {
+                "expr": {
+                  "Literal": {
+                    "Value": "''"
+                  }
+                }
+              },
+              "url": {
+                "expr": {
+                  "Literal": {
+                    "Value": "''"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "background": [
+      {
+        "properties": {
+          "image": {
+            "image": {
+              "name": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'Plano de fundo 7 (1).jpg'"
+                  }
+                }
+              },
+              "url": {
+                "expr": {
+                  "ResourcePackageItem": {
+                    "PackageName": "RegisteredResources",
+                    "PackageType": 1,
+                    "ItemName": "Plano_de_fundo_7_(1)4468344839226088.jpg"
+                  }
+                }
+              },
+              "scaling": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'Normal'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visibility": "HiddenInViewMode",
+  "visualInteractions": [
+    {
+      "source": "2dbc6fdba4d49b1bd426",
+      "target": "08bcc0cb51decee9f3b1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "2dbc6fdba4d49b1bd426",
+      "target": "098365e44a3dc720b8f1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "08bcc0cb51decee9f3b1",
+      "target": "2dbc6fdba4d49b1bd426",
+      "type": "NoFilter"
+    },
+    {
+      "source": "08bcc0cb51decee9f3b1",
+      "target": "0d83f9b944b5a1f43199",
+      "type": "NoFilter"
+    }
+  ]
+}

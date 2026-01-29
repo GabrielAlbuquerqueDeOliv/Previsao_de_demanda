@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Previsão de Demanda J1J2"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a037ade6-36c9-4f7b-999a-3070674dde0c"
+  }
+}

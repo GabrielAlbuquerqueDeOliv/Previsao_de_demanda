@@ -1,0 +1,94 @@
+table fEstratégia
+	lineageTag: 9f1cb2aa-3e7e-4db4-808c-25a0062daadb
+
+	column origem
+		dataType: string
+		lineageTag: e67ad7f6-cdc9-43dc-8db1-ac66d86a5946
+		summarizeBy: none
+		sourceColumn: origem
+
+		annotation SummarizationSetBy = Automatic
+
+	column cod_loja_retirada
+		dataType: string
+		lineageTag: e86241a0-4931-47d7-8f58-67cec1afdf9e
+		summarizeBy: none
+		sourceColumn: cod_loja_retirada
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_reserva
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: a8b6d26d-63d7-49c2-9d26-cdfd1e06c242
+		summarizeBy: none
+		sourceColumn: data_reserva
+
+		variation Variation
+			isDefault
+			relationship: e73674d6-a741-4fb1-9dbe-1255524e3bdc
+			defaultHierarchy: LocalDateTable_ca20bf7a-91f8-48dc-b755-f6bde2af3366.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_estrategia
+		dataType: int64
+		formatString: 0
+		lineageTag: 0b57c3a1-a906-4a98-a765-cc2086fb9c6c
+		summarizeBy: sum
+		sourceColumn: id_estrategia
+
+		annotation SummarizationSetBy = Automatic
+
+	column estrategia
+		dataType: string
+		lineageTag: 856f93ad-a7e9-4547-b812-1b6071698d8d
+		summarizeBy: none
+		sourceColumn: estrategia
+
+		annotation SummarizationSetBy = Automatic
+
+	column descricao
+		dataType: string
+		lineageTag: 6d303b27-0e1c-4a0f-83de-832f49976a68
+		summarizeBy: none
+		sourceColumn: descricao
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_atualizacao
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: d38531ba-f7f4-431c-9b3c-92f30b6f6480
+		summarizeBy: none
+		sourceColumn: data_atualizacao
+
+		variation Variation
+			isDefault
+			relationship: 7bce47cc-e809-4ece-bfc1-5278347da6a8
+			defaultHierarchy: LocalDateTable_e8cd3f4f-68aa-4399-a0d6-ca6cb286b0a9.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column hora_atualizacao
+		dataType: int64
+		formatString: 0
+		lineageTag: 14b071d2-b0ed-4e90-88be-ffbb53c61b1e
+		summarizeBy: sum
+		sourceColumn: hora_atualizacao
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fEstratégia-8defe69e-448c-4efe-b3b7-1897e9aa7c5a = m
+		mode: import
+		source =
+				let
+				    Fonte = Odbc.DataSource("Driver={PostgreSQL Unicode(x64)}; Server=focobi01.cvgc7yeubgns.us-east-1.rds.amazonaws.com; Port=5432; Database=foco_bi", [HierarchicalNavigation=true]),
+				    foco_bi_Database = Fonte{[Name="foco_bi",Kind="Database"]}[Data],
+				    public_Schema = foco_bi_Database{[Name="public",Kind="Schema"]}[Data],
+				    dmt_estrategia_Table = public_Schema{[Name="dmt_estrategia",Kind="Table"]}[Data]
+				in
+				    dmt_estrategia_Table
+
+	annotation PBI_ResultType = Table
+

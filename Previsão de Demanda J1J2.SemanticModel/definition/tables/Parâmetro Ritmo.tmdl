@@ -1,0 +1,28 @@
+table 'Parâmetro Ritmo'
+	lineageTag: 776c8385-13ae-4818-bdfd-5fdf86e4398c
+
+	measure 'Valor Parâmetro Ritmo' = SELECTEDVALUE('Parâmetro Ritmo'[Parâmetro Ritmo])
+		lineageTag: 3a0ad0ff-91f5-45dc-b9fe-ba03042ec1ff
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Parâmetro Ritmo'
+		lineageTag: cb9819e5-a976-4b33-b117-e6d0be655169
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Parâmetro Ritmo' = calculated
+		mode: import
+		source = GENERATESERIES(-1, 1, 0.001)
+
+	annotation PBI_Id = 3852ea6f09e2447483558294179e1938
+

@@ -1,0 +1,142 @@
+table fReservas_Nova
+	lineageTag: 303bde6d-3061-47e9-949a-f33db6477ecf
+
+	column loja
+		dataType: string
+		lineageTag: c6178841-135e-4b98-8e18-a82f83f91a1c
+		summarizeBy: none
+		sourceColumn: loja
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_retirada
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 85b25944-e63e-4fc0-8dd0-9654032ad418
+		summarizeBy: none
+		sourceColumn: data_retirada
+
+		variation Variation
+			isDefault
+			relationship: ffc3754a-ea84-45cc-97d9-bfea7a75afaf
+			defaultHierarchy: LocalDateTable_ad905fde-6d56-490c-8fbc-2cde2a6fd97c.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column data_devolucao
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8528ab3f-58ec-4c44-bc06-7eb77cfb8e70
+		summarizeBy: none
+		sourceColumn: data_devolucao
+
+		variation Variation
+			isDefault
+			relationship: 5861ea41-2758-4c8b-9520-b5b4f2d87d2d
+			defaultHierarchy: LocalDateTable_f0edd9cc-3c24-4d35-8c95-7ec9147ae678.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column data_reserva
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: efc2dbcd-cf1f-4186-863b-12800e4f946e
+		summarizeBy: none
+		sourceColumn: data_reserva
+
+		variation Variation
+			isDefault
+			relationship: 28a218cc-558a-43d1-9382-4a9b27682628
+			defaultHierarchy: LocalDateTable_20831fca-a411-46f9-a68e-85ae549b9d9e.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column hora_reserva
+		dataType: int64
+		formatString: 0
+		lineageTag: 95cc0916-7dcd-4e92-8311-2272b93e54b2
+		summarizeBy: sum
+		sourceColumn: hora_reserva
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_modificacao
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: bb3a274b-4223-470b-b845-fb50a6aaa799
+		summarizeBy: none
+		sourceColumn: data_modificacao
+
+		variation Variation
+			isDefault
+			relationship: eaf16324-a315-4701-9d25-917a16a932ec
+			defaultHierarchy: LocalDateTable_ef41b7ce-26f9-4059-8f3e-4e447362c0ee.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column RangeDatas
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 06e7a6b5-b5da-448d-b58d-b8a9367af47d
+		summarizeBy: none
+		sourceColumn: RangeDatas
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Diárias Pro Rata'
+		dataType: int64
+		formatString: 0
+		lineageTag: 3e0ef7e8-cdcc-4f2c-937f-8b647a329ac4
+		summarizeBy: sum
+		sourceColumn: Diárias Pro Rata
+
+		annotation SummarizationSetBy = Automatic
+
+	column hora_reserva_numero =
+			
+			IF(fReservas_Nova[hora_reserva]>0 && fReservas_Nova[hora_reserva]<200, 0200,
+			IF(fReservas_Nova[hora_reserva]>=200 && fReservas_Nova[hora_reserva]<700, 0700,
+			IF(fReservas_Nova[hora_reserva]>=700 && fReservas_Nova[hora_reserva]<900, 0900,
+			IF(fReservas_Nova[hora_reserva]>=900 && fReservas_Nova[hora_reserva]<1000, 1000,
+			IF(fReservas_Nova[hora_reserva]>=1000 && fReservas_Nova[hora_reserva]<1200, 1200,
+			IF(fReservas_Nova[hora_reserva]>=1200 && fReservas_Nova[hora_reserva]<1400, 1400,
+			IF(fReservas_Nova[hora_reserva]>=1400 && fReservas_Nova[hora_reserva]<1600, 1600,
+			IF(fReservas_Nova[hora_reserva]>=1600 && fReservas_Nova[hora_reserva]<1800, 1800,
+			IF(fReservas_Nova[hora_reserva]>=1800 && fReservas_Nova[hora_reserva]<2000, 2000,
+			IF(fReservas_Nova[hora_reserva]>=2000 && fReservas_Nova[hora_reserva]<2200, 2200,
+			IF(fReservas_Nova[hora_reserva]>=2200 && fReservas_Nova[hora_reserva]<=2359, 0000,0)))))))))))
+		formatString: 0
+		lineageTag: af5f009c-91b8-462d-98dc-00e515c45483
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fReservas_Nova = m
+		mode: import
+		source =
+				let
+				    Fonte = Odbc.DataSource("Driver={PostgreSQL Unicode(x64)}; Server=focobi01.cvgc7yeubgns.us-east-1.rds.amazonaws.com; Port=5432; Database=foco_bi", [HierarchicalNavigation=true]),
+				    foco_bi_Database = Fonte{[Name="foco_bi",Kind="Database"]}[Data],
+				    public_Schema = foco_bi_Database{[Name="public",Kind="Schema"]}[Data],
+				    dmt_reservas_nova_Table = public_Schema{[Name="dmt_reservas_nova",Kind="Table"]}[Data],
+				    #"Tipo Alterado" = Table.TransformColumnTypes(dmt_reservas_nova_Table,{{"data_retirada", Int64.Type}, {"data_devolucao", Int64.Type}}),
+				    Personalizar1 = Table.AddColumn(#"Tipo Alterado", "RangeDatas", each {[data_retirada]..[data_devolucao]}),
+				    #"RangeDatas Expandido" = Table.ExpandListColumn(Personalizar1, "RangeDatas"),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"RangeDatas Expandido",{{"RangeDatas", type date}, {"data_devolucao", type date}, {"data_retirada", type date}}),
+				    Personalizar3 = Table.AddColumn(#"Tipo Alterado1", "Diárias Pro Rata", each if [RangeDatas]=[data_retirada] then 0 else 1),
+				    #"Tipo Alterado2" = Table.TransformColumnTypes(Personalizar3,{{"Diárias Pro Rata", Int64.Type}}),
+				    Personalizar2 = Table.AddColumn(#"Tipo Alterado2", "Hora numero", each {dHoras}),
+				    #"Hora numero Expandido" = Table.ExpandListColumn(Personalizar2, "Hora numero"),
+				    #"Hora numero Expandido1" = Table.ExpandTableColumn(#"Hora numero Expandido", "Hora numero", {"Hora"}, {"Hora numero.Hora"}),
+				#"Columns removed by Measure Killer"= Table.RemoveColumns(#"Hora numero Expandido1",{"status","hora_devolucao","origem","hora_retirada","codigo_reserva","Hora numero.Hora"})
+				in
+				#"Columns removed by Measure Killer"
+
+	annotation PBI_ResultType = Table
+

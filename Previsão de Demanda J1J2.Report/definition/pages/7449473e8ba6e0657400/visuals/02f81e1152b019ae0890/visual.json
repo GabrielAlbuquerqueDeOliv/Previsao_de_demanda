@@ -1,0 +1,121 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "02f81e1152b019ae0890",
+  "position": {
+    "x": 20.645161290322626,
+    "y": 98.310291858678937,
+    "z": 12000,
+    "height": 147.46543778801845,
+    "width": 1128.6021505376345,
+    "tabOrder": 12000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Columns": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dCalendario"
+                    }
+                  },
+                  "Property": "Mês"
+                }
+              },
+              "queryRef": "dCalendario.Mês",
+              "nativeQueryRef": "Mês",
+              "active": true
+            }
+          ]
+        },
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fLocação"
+                    }
+                  },
+                  "Property": "origem"
+                }
+              },
+              "queryRef": "fLocação.origem",
+              "nativeQueryRef": "origem",
+              "active": true
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "DMA Acumulado Operações Final RA (Denominador só diárias RA)"
+                }
+              },
+              "queryRef": "Medidas.DMA Acumulado Operações Final RA (Denominador só diárias RA)",
+              "nativeQueryRef": "DMA Acumulado Operações Final RA",
+              "displayName": "DMA Acumulado Operações Final RA"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "DMA Acumulado Reserva Final RA (Denominador só diarias RA)"
+                }
+              },
+              "queryRef": "Medidas.DMA Acumulado Reserva Final RA (Denominador só diarias RA)",
+              "nativeQueryRef": "DMA Acumulado Reserva Final RA",
+              "displayName": "DMA Acumulado Reserva Final RA"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "DMA Agreg. RA TOTAL"
+                }
+              },
+              "queryRef": "Medidas.DMA Agreg. RA TOTAL",
+              "nativeQueryRef": "DMA Agreg. RA TOTAL"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "subTotals": [
+        {
+          "properties": {
+            "columnSubtotals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

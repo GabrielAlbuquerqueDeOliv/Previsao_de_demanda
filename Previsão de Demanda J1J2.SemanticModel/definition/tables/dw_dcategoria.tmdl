@@ -1,0 +1,22 @@
+table dw_dcategoria
+	lineageTag: 0472ce82-e51e-49f7-9888-7a10418a5c6e
+
+	column categoria
+		dataType: string
+		lineageTag: a18a617e-0ce0-450b-ab63-f1a25ebc9649
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dw_dcategoria = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.DataSource("Driver={PostgreSQL Unicode(x64)}; Server=focobi01.cvgc7yeubgns.us-east-1.rds.amazonaws.com; Port=5432; Database=foco_bi", [HierarchicalNavigation=true]),
+				    foco_bi_Database = Source{[Name="foco_bi",Kind="Database"]}[Data],
+				    dw_foco_Schema = foco_bi_Database{[Name="dw_foco",Kind="Schema"]}[Data],
+				    dw_dcategoria_Table = dw_foco_Schema{[Name="dw_dcategoria",Kind="Table"]}[Data]
+				in
+				    dw_dcategoria_Table
+

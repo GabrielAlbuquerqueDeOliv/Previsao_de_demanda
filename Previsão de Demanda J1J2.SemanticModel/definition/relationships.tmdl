@@ -1,0 +1,243 @@
+relationship de609059-83ca-4ece-abc0-fbd92c66cfa7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fLocaçãoMédia.data_inicio_reserva
+	toColumn: LocalDateTable_929fdd6a-9a21-4346-9076-9aa58fe90e6f.Date
+
+relationship 1bb83ce7-2169-4a3a-b387-43560ce6ed66
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fLocaçãoMédia.data_fim_reserva
+	toColumn: LocalDateTable_1a756345-f3e9-4d5b-ba61-1f26f655650a.Date
+
+relationship d1ac8327-f58f-4f5b-90df-61cc0489e2a3
+	fromColumn: fLocaçãoMédia.'Hora numero.Hora'
+	toColumn: dHoras.'Hora numero'
+
+relationship 36f6984a-1915-47b9-b445-4202449abd2d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fLocação.data_inicio_reserva
+	toColumn: LocalDateTable_43024b49-fcca-4aa1-a501-69e98394f621.Date
+
+relationship 2ecb15e2-2112-455e-b0aa-54b67a81e00d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fLocação.data_fim_reserva
+	toColumn: LocalDateTable_facd9c37-0077-4900-a991-e08a3ad2fbc0.Date
+
+relationship 57e06a8f-91bf-47ac-9098-c9ae0b470ebc
+	joinOnDateBehavior: datePartOnly
+	fromColumn: RefreshTime.Data
+	toColumn: LocalDateTable_8bb308f9-e50b-4899-a2db-83fc793adf92.Date
+
+relationship a9e8286d-68be-463f-983c-6c7128881eab
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fForecast.Data
+	toColumn: LocalDateTable_ccd259ee-e471-45ce-b1b4-ad7adbc9e9c5.Date
+
+relationship 079a27d4-7e06-487a-97b9-318be8f09772
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fReservas.data_modificacao
+	toColumn: LocalDateTable_4547bc12-3708-4201-907d-410a120aeb67.Date
+
+relationship 794902c7-7ead-41d5-ac42-dd420c6c58ef
+	fromColumn: fLocação.codigo_loja_retirada
+	toColumn: dLojas.codigo_loja_retirada
+
+relationship e3e596c4-b903-47b8-9c69-79c92c125eb7
+	fromColumn: 'fFrota Atual'.Loja
+	toColumn: dLojas.codigo_loja_retirada
+
+relationship e73674d6-a741-4fb1-9dbe-1255524e3bdc
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fEstratégia.data_reserva
+	toColumn: LocalDateTable_ca20bf7a-91f8-48dc-b755-f6bde2af3366.Date
+
+relationship fafda04e-95df-4ab7-ab49-75ea2acc78b0
+	fromColumn: fEstratégia.cod_loja_retirada
+	toColumn: dLojas.codigo_loja_retirada
+
+relationship a9c2fe07-4889-45f3-9565-3b69779699cb
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Medidas.'teste diarias criadas'
+	toColumn: LocalDateTable_716af34b-a43a-4059-8f3a-66cdec4b940a.Date
+
+relationship 75e856ca-3eea-4014-bd50-1c17ccd03e0b
+	fromColumn: fFrotaCoral.'LOJA ATUAL'
+	toColumn: dLojas.codigo_loja_retirada
+
+relationship 78ab9cd3-3bab-4839-b799-41729fe0ac47
+	fromColumn: fOrçamento.Loja
+	toColumn: dLojas.codigo_loja_retirada
+
+relationship cc01b2b9-b715-4660-a87f-fabc34f9079e
+	fromColumn: 'fFrota Média RAC Acum'.Loja
+	toColumn: dLojas.codigo_loja_retirada
+
+relationship 99467736-ec30-4418-9680-ab4f5ef126d6
+	fromColumn: fLocação.origem
+	toColumn: dOrigem.origem
+
+relationship c496b1a3-668a-484b-ae40-03ecdd2f5010
+	fromColumn: fFrota_acumulada.id_loja
+	toColumn: dLojas.codigo_loja_retirada
+
+relationship 076dfeb3-8ebe-41ff-a0d2-a3b19b01722a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fReservas.'Data da Retirada'
+	toColumn: LocalDateTable_95131d0c-66d0-4b66-bbd4-9389221224fb.Date
+
+relationship c72372b3-63ae-4cce-a1b8-bfb1f6853136
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fReservas.'Data da Devolucao'
+	toColumn: LocalDateTable_202a0fcf-1d3d-46dc-91b9-2f29fa99c32b.Date
+
+relationship 14864c73-d311-4c7c-aa9b-b7cc4b071f38
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fReservas.'Data da Reserva'
+	toColumn: LocalDateTable_bc6261ba-d7e6-4553-b426-d38d6e349161.Date
+
+relationship ca5ca920-9344-4da9-8bb0-9ab9415e483e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dCalendario.Date
+	toColumn: LocalDateTable_76c6188a-906c-4e35-b4a9-78e7a869031e.Date
+
+relationship 42c80aff-9f70-4de5-8e28-c6d39c1ce403
+	fromColumn: 'fFrota Atual'.Data
+	toColumn: dCalendario.Date
+
+relationship c780148c-916e-4da6-b13c-c81215aed0ed
+	fromColumn: fReservas.RangeDatas
+	toColumn: dCalendario.Date
+
+relationship 4e06c070-aa6e-4669-a9df-44f7b5fc8cc3
+	fromColumn: fLocação.RangeDatas
+	toColumn: dCalendario.Date
+
+relationship f44b6b25-c771-4000-a449-325183ecd960
+	fromColumn: fOrçamento.Mês
+	toColumn: dCalendario.Date
+
+relationship fefdeb2f-1f10-4ad1-bbc3-0b237ce07bd5
+	fromColumn: 'fFrota Média RAC Acum'.Data
+	toColumn: dCalendario.Date
+
+relationship 2152b6d3-4bc6-44f6-934b-93cd03203a72
+	fromColumn: fFrota_acumulada.data_de_criacao
+	toColumn: dCalendario.Date
+
+relationship b95d152b-9ac8-4561-b688-9b06b1e0bc77
+	fromColumn: fReservas.loja
+	toColumn: dLojas.codigo_loja_retirada
+
+relationship 548fc07a-71c5-41e4-b2b1-4740e9454d3b
+	fromColumn: fDias.loja
+	toColumn: dLojas.codigo_loja_retirada
+
+relationship b9a845cd-1287-4f21-b4b3-0a77ff3c2597
+	toCardinality: many
+	fromColumn: fFrota_acumulada.id_loja
+	toColumn: fDias.loja
+
+relationship 7bce47cc-e809-4ece-bfc1-5278347da6a8
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fEstratégia.data_atualizacao
+	toColumn: LocalDateTable_e8cd3f4f-68aa-4399-a0d6-ca6cb286b0a9.Date
+
+relationship 95ccf8d9-43df-447a-9c6b-0e6aaac0d951
+	fromColumn: fLocaçãoMédia.RangeDatas
+	toColumn: dCalendario.Date
+
+relationship c5f78380-ed22-49c4-9a60-ed867890af20
+	fromColumn: fLocaçãoMédia.codigo_loja_retirada
+	toColumn: dLojas.codigo_loja_retirada
+
+relationship ffc3754a-ea84-45cc-97d9-bfea7a75afaf
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fReservas_Nova.data_retirada
+	toColumn: LocalDateTable_ad905fde-6d56-490c-8fbc-2cde2a6fd97c.Date
+
+relationship 5861ea41-2758-4c8b-9520-b5b4f2d87d2d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fReservas_Nova.data_devolucao
+	toColumn: LocalDateTable_f0edd9cc-3c24-4d35-8c95-7ec9147ae678.Date
+
+relationship 28a218cc-558a-43d1-9382-4a9b27682628
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fReservas_Nova.data_reserva
+	toColumn: LocalDateTable_20831fca-a411-46f9-a68e-85ae549b9d9e.Date
+
+relationship eaf16324-a315-4701-9d25-917a16a932ec
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fReservas_Nova.data_modificacao
+	toColumn: LocalDateTable_ef41b7ce-26f9-4059-8f3e-4e447362c0ee.Date
+
+relationship 1ca19185-b0a6-472f-a40b-8be58e2db998
+	fromColumn: fReservas_Nova.RangeDatas
+	toColumn: dCalendario.Date
+
+relationship 32d2c512-a627-4a51-ad9b-f0a9255873c3
+	fromColumn: fReservas_Nova.loja
+	toColumn: dLojas.codigo_loja_retirada
+
+relationship 7f972db0-9e28-4769-b555-c6c6a542cf84
+	fromColumn: fReservas_Nova.hora_reserva_numero
+	toColumn: dHoras.'Hora numero'
+
+relationship d3c00279-b795-4418-9aba-92b4f1f1c1eb
+	fromColumn: fFrota_Projetada.Loja
+	toColumn: dLojas.codigo_loja_retirada
+
+relationship de2c2db0-a652-41fc-80fd-ce562c058e8a
+	fromColumn: fFrota_Projetada.Date
+	toColumn: dCalendario.Date
+
+relationship 40f2750d-d67e-436b-8b57-92d29142a8ae
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fLocação.data_reserva
+	toColumn: LocalDateTable_9c9b70af-f48a-449e-9c0c-62cee633187f.Date
+
+relationship 21f134aa-c81e-4093-8d07-05870ef595d4
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fLocaçãoMédia.data_reserva
+	toColumn: LocalDateTable_5838dab5-236c-4e01-a9a0-af857b47a7d9.Date
+
+relationship 5ffc9e29-c0a1-392a-2f5f-98a99d271cf8
+	fromColumn: fReservas.origem
+	toColumn: dOrigem.origem
+
+relationship cad65a62-ed51-4ea6-a77f-52088bd0b3d9
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dmt_conversao_protecoes.abertura
+	toColumn: LocalDateTable_989d1454-f781-4c88-bcb5-bb14f389effa.Date
+
+relationship 49baec8d-eff8-4c45-84ed-ccfba7adc364
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dmt_conversao_protecoes.fechamento
+	toColumn: LocalDateTable_90908071-2fc7-4cd9-966d-b7c92927492c.Date
+
+relationship AutoDetected_b7fc9a16-33ac-4361-851e-01af622bce60
+	fromColumn: fLocação.categoria
+	toColumn: dw_dcategoria.categoria
+
+relationship AutoDetected_2a33d477-018c-49c1-8388-a434f59fa426
+	fromColumn: fFrota_acumulada.categoria
+	toColumn: dw_dcategoria.categoria
+
+relationship be0f65b3-0f25-c8f5-c1f3-520058c6c3b8
+	fromColumn: dmt_conversao_protecoes.veiculo
+	toColumn: dw_dcategoria.categoria
+
+relationship 44c9448f-4d9a-a19d-ba35-392c0633e81a
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: dmt_conversao_protecoes.contrato
+	toColumn: fLocação.id
+
+relationship a3806361-00b7-a152-bacb-e9d9ef6f28c1
+	crossFilteringBehavior: bothDirections
+	fromColumn: dmt_conversao_protecoes.loja
+	toColumn: DimLoja.Loja
+
+relationship 6c45f2ec-2c99-b6d3-c9c3-47ac710b1632
+	crossFilteringBehavior: bothDirections
+	fromColumn: fOrçamento.Loja
+	toColumn: DimLoja.Loja
+

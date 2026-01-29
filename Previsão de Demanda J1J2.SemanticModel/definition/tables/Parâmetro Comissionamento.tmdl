@@ -1,0 +1,30 @@
+table 'Parâmetro Comissionamento'
+	lineageTag: ff400812-f1f7-439f-b3c5-e75081220d61
+
+	measure '% Comissionamento Proj.' = SELECTEDVALUE('Parâmetro Comissionamento'[Parâmetro])
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 331d986c-e53b-495c-a689-611b24e1475a
+
+		changedProperty = FormatString
+
+	column Parâmetro
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 8d3f4b9d-0f40-446c-9ae1-bef604774a94
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		changedProperty = FormatString
+
+		annotation SummarizationSetBy = User
+
+	partition 'Parâmetro Comissionamento-250cc822-1e9c-4e97-a00f-60f5544e8e93' = calculated
+		mode: import
+		source = GENERATESERIES(0, 0.2000, 0.0001)
+
+	annotation PBI_Id = 9a8e6d7ebc744f52a8c5e7038ee50929
+

@@ -1,0 +1,118 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup Outros
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup Dimensao
+
+	annotation PBI_QueryGroupOrder = 1
+
+queryGroup Fatos
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Transformar Arquivo de Reservas (2)'
+
+	annotation PBI_QueryGroupOrder = 3
+
+queryGroup 'Transformar Arquivo de Reservas (2)\Consultas Auxiliares'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Transformar Arquivo de Coral'
+
+	annotation PBI_QueryGroupOrder = 5
+
+queryGroup 'Transformar Arquivo de Coral\Consultas Auxiliares'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Transformar Arquivo de Locação'
+
+	annotation PBI_QueryGroupOrder = 7
+
+queryGroup 'Transformar Arquivo de Locação\Consultas Auxiliares'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Transformar Arquivo de Reservas (3)'
+
+	annotation PBI_QueryGroupOrder = 9
+
+queryGroup 'Transformar Arquivo de Reservas (3)\Consultas Auxiliares'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Transformar Arquivo de Reservas (4)'
+
+	annotation PBI_QueryGroupOrder = 11
+
+queryGroup 'Transformar Arquivo de Reservas (4)\Consultas Auxiliares'
+
+	annotation PBI_QueryGroupOrder = 0
+
+annotation PBI_QueryOrder = ["Medidas","fForecast","fFrota Atual","fFrotaCoral","fLocação","dHoras","fLocaçãoMédia","RefreshTime","fReservas","fEstratégia","fOrçamento","fFrota Média RAC Acum","fDias","fFrota_acumulada","fReservas_Nova","fFrota_Projetada","dmt_conversao_protecoes","dw_dcategoria","sTipo","sCanais"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DaxQueryView_Desktop","DevMode"]
+
+ref table DateTableTemplate_a644da56-33b7-4db9-9f82-0f5b6b2703f1
+ref table Medidas
+ref table fForecast
+ref table 'fFrota Atual'
+ref table fFrotaCoral
+ref table fLocação
+ref table dCalendario
+ref table dLojas
+ref table dOrigem
+ref table dHoras
+ref table fLocaçãoMédia
+ref table LocalDateTable_929fdd6a-9a21-4346-9076-9aa58fe90e6f
+ref table LocalDateTable_1a756345-f3e9-4d5b-ba61-1f26f655650a
+ref table LocalDateTable_43024b49-fcca-4aa1-a501-69e98394f621
+ref table LocalDateTable_facd9c37-0077-4900-a991-e08a3ad2fbc0
+ref table RefreshTime
+ref table LocalDateTable_8bb308f9-e50b-4899-a2db-83fc793adf92
+ref table fReservas
+ref table 'Parâmetro Comissionamento'
+ref table LocalDateTable_ccd259ee-e471-45ce-b1b4-ad7adbc9e9c5
+ref table LocalDateTable_4547bc12-3708-4201-907d-410a120aeb67
+ref table fEstratégia
+ref table LocalDateTable_ca20bf7a-91f8-48dc-b755-f6bde2af3366
+ref table LocalDateTable_716af34b-a43a-4059-8f3a-66cdec4b940a
+ref table fOrçamento
+ref table 'fFrota Média RAC Acum'
+ref table fDias
+ref table fFrota_acumulada
+ref table LocalDateTable_95131d0c-66d0-4b66-bbd4-9389221224fb
+ref table LocalDateTable_202a0fcf-1d3d-46dc-91b9-2f29fa99c32b
+ref table LocalDateTable_bc6261ba-d7e6-4553-b426-d38d6e349161
+ref table LocalDateTable_76c6188a-906c-4e35-b4a9-78e7a869031e
+ref table LocalDateTable_e8cd3f4f-68aa-4399-a0d6-ca6cb286b0a9
+ref table fReservas_Nova
+ref table LocalDateTable_ad905fde-6d56-490c-8fbc-2cde2a6fd97c
+ref table LocalDateTable_f0edd9cc-3c24-4d35-8c95-7ec9147ae678
+ref table LocalDateTable_20831fca-a411-46f9-a68e-85ae549b9d9e
+ref table LocalDateTable_ef41b7ce-26f9-4059-8f3e-4e447362c0ee
+ref table fFrota_Projetada
+ref table 'Parâmetro Ritmo'
+ref table LocalDateTable_9c9b70af-f48a-449e-9c0c-62cee633187f
+ref table LocalDateTable_5838dab5-236c-4e01-a9a0-af857b47a7d9
+ref table dmt_conversao_protecoes
+ref table LocalDateTable_989d1454-f781-4c88-bcb5-bb14f389effa
+ref table LocalDateTable_90908071-2fc7-4cd9-966d-b7c92927492c
+ref table dw_dcategoria
+ref table sTipo
+ref table DimLoja
+ref table sCanais
+
+ref cultureInfo en-US
+

@@ -1,0 +1,2353 @@
+table Medidas
+	lineageTag: 0bde8a27-1881-4bf7-a7aa-9aa37d36416d
+
+	measure 'Faturamento Total RAC' =
+			
+			
+			VAR vResult = [Fat. Locação RAC] + [Fat. Agregado] + [Fat. Agregado Reserva Projetada]
+			
+			RETURN
+			vResult
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		displayFolder: Faturamento
+		lineageTag: 53cde8d2-ef25-4bd1-ba68-5a7013c0d037
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Última atualização de dados' = "Última atualização de dados:" & " " & MAX(RefreshTime[DataHora])
+		displayFolder: Atualização Painel
+		lineageTag: e2200ef4-cfc5-467c-ad35-1d8d9d5c0db5
+
+	measure Loja = SELECTEDVALUE('dLojas'[Loja], "+FOCO")
+		lineageTag: 70eca40e-d07b-4dd7-96bb-d5a4fab5b071
+
+	measure 'Quebra (D-7) D0' =
+			
+			VAR vMinData = Today() - 1
+			VAR vMaxDataDA = Today() - 7
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'), fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N", fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData,  fReservas[Range MOD DATE]=0)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]=0)
+			/*((CALCULATE(DISTINCTCOUNT('4 Locação2'[id]), ALL('0 Calendario'), '4 Locação2'[data_inicio_reserva]>=vMaxDataDA && '4 Locação2'[data_inicio_reserva]<=vMinData)
+			/
+			CALCULATE(
+			    DISTINCTCOUNT(Consulta1[Codigo da Reserva]), ALL('0 Calendario'), Consulta1[Data da Retirada] >= vMaxDataDA &&  Consulta1[Data da Retirada]<= vMinData, Consulta1[Range MOD DATE]=0))-1)*-1*/
+			--[Quebra auxiliar])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 02b37f36-2791-4764-9577-bc8a7f9f4fb7
+
+		changedProperty = FormatString
+
+	measure 'Diárias RA' =
+			
+			VAR vHoje = Today()
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			VAR vAno = year(vHoje)
+			VAR MesProjecao = SELECTEDVALUE('dCalendario'[Mês])
+			VAR AnoProjecao = SELECTEDVALUE('dCalendario'[Ano])
+			VAR vInicioMesSelecionado = DATE(AnoProjecao, MesProjecao, 1)
+			VAR vFimMesSelecionado = EOMONTH(vInicioMesSelecionado,0)
+			RETURN
+			
+			CALCULATE(SUM('fLocação'[Locação]), 'fLocação'[Tipo]="RA", 'fLocação'[RangeDatas]>=vInicioMesSelecionado && 'fLocação'[RangeDatas]<=vFimMesSelecionado)
+		formatString: #,0
+		lineageTag: 78809578-576f-4a5a-bc71-88bfd38696e6
+
+		changedProperty = FormatString
+
+	measure 'Diárias RES' =
+			
+			VAR vHoje = Today()
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			VAR vAno = year(vHoje)
+			VAR MesProjecao = SELECTEDVALUE('dCalendario'[Mês])
+			VAR AnoProjecao = SELECTEDVALUE('dCalendario'[Ano])
+			VAR vInicioMesSelecionado = DATE(AnoProjecao, MesProjecao, 1)
+			VAR vFimMesSelecionado = EOMONTH(vInicioMesSelecionado,0)
+			RETURN
+			
+			CALCULATE(sum('fLocação'[Locação]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]>=vInicioMesSelecionado && 'fLocação'[RangeDatas]<=vFimMesSelecionado)
+		lineageTag: 0aed18cc-b37d-48b6-a539-7237d30c1a89
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Diárias RES c/ Quebra' = ```
+			
+			VAR vHoje = Today()
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			VAR vAno = year(vHoje)
+			VAR MesProjecao = SELECTEDVALUE('dCalendario'[Mês])
+			VAR AnoProjecao = SELECTEDVALUE('dCalendario'[Ano])
+			VAR vInicioMesSelecionado = DATE(AnoProjecao, MesProjecao, 1)
+			VAR vFimMesSelecionado = EOMONTH(vInicioMesSelecionado,0)
+			
+			VAR vResult = 
+			sumx('dLojas', 
+			CALCULATE(sum('fLocação'[Locação]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY(), 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D0]) +
+			CALCULATE(sum('fLocação'[Locação]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+1, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D1]) + 
+			CALCULATE(sum('fLocação'[Locação]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+2, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D2]) +
+			CALCULATE(sum('fLocação'[Locação]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+3, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D3]) +
+			CALCULATE(sum('fLocação'[Locação]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+4, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D4]) +
+			CALCULATE(sum('fLocação'[Locação]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+5, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D5]) +
+			CALCULATE(sum('fLocação'[Locação]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+6, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D6]) +
+			CALCULATE(sum('fLocação'[Locação]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+7, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D7 (Res)])+
+			CALCULATE(sum('fLocação'[Locação]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+8, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D8]) +
+			CALCULATE(sum('fLocação'[Locação]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+9, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D9]) + 
+			CALCULATE(sum('fLocação'[Locação]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+10, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D10]) +
+			CALCULATE(sum('fLocação'[Locação]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+11, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D11]) +
+			CALCULATE(sum('fLocação'[Locação]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+12, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D12]) +
+			CALCULATE(sum('fLocação'[Locação]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+13, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D13]) +
+			CALCULATE(sum('fLocação'[Locação]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+14, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D14]) +
+			CALCULATE(sum('fLocação'[Locação]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]>TODAY()+14, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D15]))
+			RETURN
+			
+			vResult
+			```
+		formatString: #,0
+		lineageTag: 7c0d1c7d-89dc-40ee-9383-17c3d3080f6b
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Reservas Criadas' = DISTINCTCOUNT(fReservas[Codigo da Reserva])
+		formatString: 0
+		lineageTag: 20e26b60-9650-4229-8172-1028c4a813a0
+
+	measure 'Reservas Criadas Ano Anterior (D-X)' = ```
+			
+			
+			VAR vHojeAA = Today() - 365
+			VAR vMaxDataAA = (vHojeAA - 6)
+			VAR vHojeAAPOA = Today() - 728
+			VAR vMaxDataAAPOA = (vHojeAAPOA - 6)
+			VAR vMes = SELECTEDVALUE('dCalendario'[Mês])
+			VAR vYear = SELECTEDVALUE('dCalendario'[Ano]) - 1
+			VAR vInicioMesSelecionado = DATE(vYear, vMes, 1)
+			VAR vFimMesSelecionado = EOMONTH(vInicioMesSelecionado,0)
+			VAR vYearPOA = SELECTEDVALUE('dCalendario'[Ano]) - 2
+			VAR vInicioMesSelecionadoPOA = DATE(vYearPOA, vMes, 1)
+			VAR vFimMesSelecionadoPOA = EOMONTH(vInicioMesSelecionadoPOA,0)
+			VAR vLoja = SELECTEDVALUE(dLojas[Loja])
+			 
+			RETURN
+			IF(vLoja="POA", 
+			CALCULATE([Reservas Criadas], REMOVEFILTERS('dCalendario'),
+			fReservas[Data da Reserva]>= vMaxDataAAPOA && fReservas[Data da Reserva]<= vHojeAAPOA, fReservas[Data da Retirada]>=vInicioMesSelecionadoPOA &&  fReservas[Data da Retirada]<=vFimMesSelecionadoPOA),
+			CALCULATE([Reservas Criadas], REMOVEFILTERS('dCalendario'),
+			fReservas[Data da Reserva]>= vMaxDataAA && fReservas[Data da Reserva]<= vHojeAA, fReservas[Data da Retirada]>=vInicioMesSelecionado &&  fReservas[Data da Retirada]<=vFimMesSelecionado)
+			)
+			```
+		formatString: #,0
+		lineageTag: c1a8e060-b2e9-4b0c-966f-aa34491f735b
+
+	measure 'Reservas Criadas Ano Atual (D-X)' = ```
+			
+			VAR vHoje = Today()-1
+			VAR vMaxData = (vHoje - 6)
+			VAR vMes = SELECTEDVALUE('dCalendario'[Mês])
+			VAR vYear = SELECTEDVALUE('dCalendario'[Ano]) 
+			
+			RETURN
+			
+			CALCULATE([Reservas Criadas], fReservas[Data da Reserva]>= vMaxData && fReservas[Data da Reserva] <= vHoje, month(fReservas[Data da Retirada])=vMes && year(fReservas[Data da Retirada])=vYear)
+			```
+		formatString: #,0
+		lineageTag: bc742080-8729-4c70-b505-aecac201b57c
+
+	measure 'Ritmo vs Ano Anterior' = ```
+			
+			 VAR vHoje = Today()
+			VAR vMes = Month(vHoje)
+			VAR vAno = Year(vHoje)
+			VAR vMesSelecionado = SELECTEDVALUE('dCalendario'[Mês])
+			VAR vAnoSelecionado = SELECTEDVALUE('dCalendario'[Ano])
+			RETURN
+			IF(vMesSelecionado<vMes && vAnoSelecionado<vAno, 0, [ritmo auxiliar])
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 5ce8d8c8-9fc3-4de0-a8f2-f063f95f23c2
+
+		changedProperty = FormatString
+
+	measure 'Fat. Locação RAC' = ```
+			([Valor RA]+[Valor RES c/ Quebra] + [Valor Projeção]) 
+			```
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		lineageTag: b504ff08-ec2d-435e-83f7-7c32da238aaf
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Diárias RA Gráfico' =
+			
+			VAR vHoje = Today()
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			VAR vAno = year(vHoje)
+			VAR MesProjecao = SELECTEDVALUE('dCalendario'[Mês])
+			VAR AnoProjecao = SELECTEDVALUE('dCalendario'[Ano])
+			VAR vInicioMesSelecionado = DATE(AnoProjecao, MesProjecao, 1)
+			VAR vFimMesSelecionado = EOMONTH(vInicioMesSelecionado,0)
+			RETURN
+			
+			CALCULATE(sum('fLocação'[Locação]), 'fLocação'[Tipo]="RA", Month('fLocação'[RangeDatas])>=MesProjecao && Year('fLocação'[RangeDatas])>=AnoProjecao)
+		lineageTag: 41d06c09-aa34-4953-beaf-a18a18481de7
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% Ocupação RAC Proj.' =
+			
+			
+			VAR vHoje = Today()
+			VAR vFimMes = IF(SELECTEDVALUE('dCalendario'[Mês])=Month(vHoje), EOMONTH(vHoje,0),  EOMONTH(vHoje,SELECTEDVALUE('dCalendario'[Mês]) - 1))
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			VAR vDateDiff = DATEDIFF(vInicioMes, vFimMes, DAY) + 1
+			
+			RETURN
+			
+			[Projeção Total Diárias RAC]/([Frota Real + Proj. | Dia])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: e7b1afa2-8c53-4d36-8f40-bb8fc237a41f
+
+		changedProperty = FormatString
+
+	measure 'Massa Crítica Locação RAC' = ([Fat. Locação RAC]*(1-0.0925) - [Custo Comissionamento] + ([Frota Real + Proj.])*[Custo Médio Frota Orç.])
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		lineageTag: 2feb6f7e-fb9d-4122-92cd-86b9d95c6501
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Massa Crítica Total RAC' =
+			
+			[Faturamento Total RAC]*(1-0.0925) - [Custo Comissionamento] + ([Frota Real + Proj.]*[Custo Médio Frota Orç.])
+			//([Faturamento Total RAC]*(0.9075)) - [Custo Comissionamento] + ([Frota Real + Proj.]*[Custo Médio Frota Orç.])
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		lineageTag: a376958c-16f7-4b97-8456-5fa2dc269f65
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'TM Diárias Criadas' =
+			
+			[TM Diárias Criadas D-7]
+		formatString: "R$"\ #,0.0;-"R$"\ #,0.0;"R$"\ #,0.0
+		lineageTag: ea6581cf-011e-4ae0-ae58-05e79d275dc4
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'TM Locação RAC' = [Fat. Locação RAC]/[Projeção Total Diárias RAC]
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: b884d374-add2-4cb1-be36-3b75a3840727
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'TM Total RAC' = [Faturamento Total RAC]/[Projeção Total Diárias RAC]
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 90c4a632-967e-4597-8e29-904b907ee67e
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Projeção Total Diárias RAC' =
+			
+			VAR vParametro = SELECTEDVALUE('Parâmetro Ritmo'[Parâmetro Ritmo])
+			RETURN
+			SUMX('dLojas', [Diárias RA] + [Diárias RES c/ Quebra]) + [Projeção Diárias Futuras Gráfico]
+			--IF(NOT(vParametro),[Projeção Diárias Futuras Gráfico], [Nova projeção Gráfico]))
+		formatString: #,0
+		lineageTag: 01cd7f88-33af-430a-9224-80ed894bd2c0
+
+		changedProperty = FormatString
+
+	measure 'Valor RA' = ```
+			
+			VAR vHoje = Today()
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			
+			RETURN
+			
+			Calculate(sum('fLocação'[valor_prorata]), 'fLocação'[Tipo]="RA")
+			
+			```
+		formatString: #,0.00
+		lineageTag: a583d873-78f2-4a95-a667-5d3e218b5ab0
+
+	measure 'Valor RES c/ Quebra' = ```
+			
+			--[Valor RES] * (1- [Quebra (D-7) D0])
+			// sumx('dLojas', 
+			// CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY())*(1-[Quebra (D-7) D1]) +
+			// CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+1)*(1-[Quebra (D-7) D1]) + 
+			// CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+2)*(1-[Quebra (D-7) D2]) +
+			// CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+3)*(1-[Quebra (D-7) D3]) +
+			// CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+4)*(1-[Quebra (D-7) D4]) +
+			// CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+5)*(1-[Quebra (D-7) D5]) +
+			// CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+6)*(1-[Quebra (D-7) D6]) +
+			// CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]>TODAY()+6)*(1-[Quebra (D-7) D7]))
+			VAR vResult = 
+			sumx('dLojas', 
+			CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY(), 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D1]) +
+			CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+1, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D1]) + 
+			CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+2, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D2]) +
+			CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+3, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D3]) +
+			CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+4, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D4]) +
+			CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+5, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D5]) +
+			CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+6, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D6]) +
+			CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+7, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D7 (Res)])+
+			CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+8, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D8]) +
+			CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+9, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D9]) + 
+			CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+10, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D10]) +
+			CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+11, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D11]) +
+			CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+12, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D12]) +
+			CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+13, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D13]) +
+			CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+14, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D14]) +
+			CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]>TODAY()+14, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D15]))
+			RETURN
+			
+			vResult
+			```
+		lineageTag: 8713aca9-cf92-4fb2-abf9-464452fa9c33
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Diárias Criadas AA Gráfico' = ```
+			
+			VAR vHoje = today() 
+			VAR vHojeAA = TODAY() - 365
+			VAR vHojeAAPOA = TODAY() - 728
+			VAR vMes = Month(vHojeAA)
+			VAR vAno = Year(vHojeAA)
+			VAR vFimMes = EOMONTH(vHojeAA,0)
+			VAR vFimMesPOA = EOMONTH(vHojeAAPOA,0)
+			VAR vInicioMes = DATE(vAno, vMes, 1)
+			VAR MesProjecao = SELECTEDVALUE('dCalendario'[Mês])
+			VAR AnoProjecao = SELECTEDVALUE('dCalendario'[Ano])
+			VAR DiaProjecao = SELECTEDVALUE('dCalendario'[Dia])
+			VAR vAno1 = AnoProjecao - 1
+			VAR vDiaAnoBI = DATE(vAno1, MesProjecao, 28)
+			VAR vInicioMesSelecionado = DATE(vAno1, MesProjecao, 1)
+			VAR vFimMesSelecionado = EOMONTH(vInicioMesSelecionado,0)
+			VAR vAno2 = AnoProjecao - 2
+			VAR vInicioMesSelecionadoPOA = DATE(vAno2, MesProjecao, 1)
+			VAR vFimMesSelecionadoPOA = EOMONTH(vInicioMesSelecionadoPOA,0)
+			VAR vLoja = SELECTEDVALUE(dLojas[Loja])
+			VAR vInicioMesPOA = DATE(YEAR(vHojeAAPOA), vMes, 1)
+			RETURN
+			// SELECTEDVALUE('dCalendario'[mês])=2 && SELECTEDVALUE('dCalendario'[dia])=29, Calculate(sum(fReservas[Locacao]), REMOVEFILTERS('dCalendario'[Ano]), fReservas[Data da Reserva]>= vHojeAA && fReservas[RangeDatas]<=vFimMesSelecionado, fReservas[RangeDatas]>=vInicioMesSelecionado && fReservas[RangeDatas]<=vFimMesSelecionado, 'dCalendario'[Dia]=28 && 'dCalendario'[Mês]=2 && 'dCalendario'[Ano]= vAno1),
+			IF (SELECTEDVALUE('dCalendario'[mês])=month(vHoje) && vLoja<>"POA",
+			Calculate(sum(fReservas[Locacao]), REMOVEFILTERS('dCalendario'[Ano]), fReservas[Data da Reserva]>= vHojeAA && fReservas[Data da Reserva]<=vFimMes, fReservas[RangeDatas]>=vInicioMes && fReservas[RangeDatas]<=vFimMesSelecionado),
+			IF (SELECTEDVALUE('dCalendario'[mês])=month(vHoje) && vLoja="POA",
+			Calculate(sum(fReservas[Locacao]), REMOVEFILTERS('dCalendario'[Ano]), fReservas[Data da Reserva]>= vHojeAAPOA && fReservas[Data da Reserva]<=vFimMesPOA, fReservas[RangeDatas]>=vInicioMesPOA && fReservas[RangeDatas]<=vFimMesSelecionadoPOA),
+			IF( SELECTEDVALUE('dCalendario'[mês])>month(vHoje) && vLoja="POA",
+			Calculate(sum(fReservas[Locacao]), REMOVEFILTERS('dCalendario'[Ano]), fReservas[Data da Reserva]>= vHojeAAPOA && fReservas[Data da Reserva]<=vFimMesSelecionadoPOA, fReservas[RangeDatas]>=vInicioMesSelecionadoPOA && fReservas[RangeDatas]<=vFimMesSelecionadoPOA),
+			Calculate(sum(fReservas[Locacao]), REMOVEFILTERS('dCalendario'[Ano]), fReservas[Data da Reserva]>= vHojeAA && fReservas[Data da Reserva]<=vFimMesSelecionado, fReservas[RangeDatas]>=vInicioMesSelecionado && fReservas[RangeDatas]<=vFimMesSelecionado))))
+			```
+		lineageTag: b1208831-8271-48a9-a6ae-8e0348686a56
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Ritmo vs AA Gráfico' = CALCULATE([Ritmo vs Ano Anterior], ALLSELECTED('dCalendario'))
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 11a62c98-3bd2-4cad-8854-eba0bf2e65a6
+
+		changedProperty = FormatString
+
+	measure 'Quebra (D-7) Gráfico' =
+			
+			CALCULATE([Quebra (D-7) D7], ALLSELECTED('dCalendario'))
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: e13face1-c771-41f9-bf38-949b2e443514
+
+		changedProperty = FormatString
+
+	measure 'Colchão Oportunidade Gráfico' = ```
+			
+			VAR vHoje = Today()
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			VAR vDateDif = DATEDIFF(vHoje, vFimMes,DAY)
+			VAR vAno = Year(vHoje)
+			VAR MesProjecao = SELECTEDVALUE('dCalendario'[Mês])
+			VAR AnoProjecao = SELECTEDVALUE('dCalendario'[Ano])
+			VAR vInicioMesSelecionado = DATE(AnoProjecao, MesProjecao, 1)
+			VAR vFimMesSelecionado = EOMONTH(vInicioMesSelecionado,0)
+			RETURN
+			
+			SUMX('dLojas'
+			    ,(IF( 
+			        MesProjecao = Month(vHoje)
+			            , (CALCULATE([Frota Real + Proj. | Dia], KEEPFILTERS('dCalendario'[Date] >= vHoje))*0.95 - (CALCULATE([Diárias RA], KEEPFILTERS('dCalendario'[Date] >= vHoje)) + Medidas[Diárias RES c/ Quebra]))
+			            , ([Frota Real + Proj. | Dia] * 0.95 - ([Diárias RA] + Medidas[Diárias RES c/ Quebra]))
+			        )
+			    )
+			)
+			```
+		formatString: #,0
+		lineageTag: 5dbac403-16a6-44e5-9b3e-3866e1abe2de
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Frota Projetada RAC' = SUM('fFrota_Projetada'[Valor])
+		formatString: #,0
+		lineageTag: 25c8e9b4-a11f-42c8-ba83-2cee95e7ca1c
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Projeção final Gráfico' = ```
+			
+			([Diárias RA] + [Diárias RES c/ Quebra] + [Projeção Diárias Futuras Gráfico])
+			
+			```
+		formatString: 0
+		lineageTag: 152c1170-5931-4140-b395-6ca1c695b83a
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure '% Ocupação RAC | dia' = ```
+			
+			
+			VAR vHoje = Today()
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			VAR vDateDiff = DATEDIFF(vInicioMes, vFimMes, DAY)
+			VAR vD1 = vHoje - 1
+			VAR vParametro = SELECTEDVALUE('Parâmetro ritmo'[Parâmetro ritmo])
+			RETURN
+			
+			[Projeção Total Diárias RAC] 
+			/ [Frota Real + Proj. | Dia]
+			//     IF(NOT(vParametro), [Projeção Total Diárias RAC] / [Frota Real + Proj. | Dia],
+			// [TESTE Projeção Total Diárias RAC] / [Frota Real + Proj. | Dia])
+			```
+		formatString: 0%;-0%;0%
+		lineageTag: c998fb00-5109-4e02-9167-58cfb49d04a2
+
+		changedProperty = FormatString
+
+	measure 'Projeção Diárias vs AA Gráfico' = ```
+			
+			VAR vMes = SELECTEDVALUE('dCalendario'[Mês])
+			VAR vHoje = Today()
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			VAR vAno = year(vHoje)
+			VAR MesProjecao = SELECTEDVALUE('dCalendario'[Mês])
+			VAR AnoProjecao = SELECTEDVALUE('dCalendario'[Ano])
+			VAR vInicioMesSelecionado = DATE(AnoProjecao, MesProjecao, 1)
+			VAR vFimMesSelecionado = EOMONTH(vInicioMesSelecionado,0)
+			--VAR vQuebra = IF(CALCULATE([Diárias Criadas AA Gráfico 2], fReservas[RangeDatas]>= TODAY() && fReservas[RangeDatas] <= TODAY()+7)
+			RETURN 
+			// SUMX(dLojas, 
+			// (1+[Ritmo vs Ano Anterior]) * CALCULATE([Diárias Criadas AA Gráfico 2], dCalendario[Dia]=Day(TODAY()))*(1-[Quebra (D-7) D0]) +
+			// (1+[Ritmo vs Ano Anterior]) * CALCULATE([Diárias Criadas AA Gráfico 2], dCalendario[Dia]=Day(TODAY()+1))*(1-[Quebra (D-7) D1]) +
+			// (1+[Ritmo vs Ano Anterior]) * CALCULATE([Diárias Criadas AA Gráfico 2], dCalendario[Dia]=Day(TODAY()+2))*(1-[Quebra (D-7) D2]) +
+			// (1+[Ritmo vs Ano Anterior]) * CALCULATE([Diárias Criadas AA Gráfico 2], dCalendario[Dia]=Day(TODAY()+3))*(1-[Quebra (D-7) D3]) +
+			// (1+[Ritmo vs Ano Anterior]) * CALCULATE([Diárias Criadas AA Gráfico 2], dCalendario[Dia]=Day(TODAY()+4))*(1-[Quebra (D-7) D4]) +
+			// (1+[Ritmo vs Ano Anterior]) * CALCULATE([Diárias Criadas AA Gráfico 2], dCalendario[Dia]=Day(TODAY()+5))*(1-[Quebra (D-7) D5]) +
+			// (1+[Ritmo vs Ano Anterior]) * CALCULATE([Diárias Criadas AA Gráfico 2], dCalendario[Dia]=Day(TODAY()+6))*(1-[Quebra (D-7) D6]) +
+			// (1+[Ritmo vs Ano Anterior]) * CALCULATE([Diárias Criadas AA Gráfico 2], dCalendario[Dia]>Day(TODAY()+6))*(1-[Quebra (D-7) D7]))
+			 SUMX('dLojas', (
+			     [Diárias Criadas AA Gráfico 2]
+			 *(1-[Quebra (D-7) D7]))
+			    *(1+[Ritmo vs AA Gráfico]))
+			```
+		lineageTag: c5625e1e-a25b-4cbe-ba15-b6bbbe34f4e2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Massa Crítica Locação RAC Orç.' = (([Fat. Locação Orç.]*0.9075) - [Custo Comissionamento Orç.] + ([Custo Médio Frota Orç.]*[Frota RAC Orç.]))
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		lineageTag: a327ce76-d282-433c-93f4-dcb59d82b706
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Massa Crítica Total RAC Orç.' = ```
+			
+			([Fat. Total Orç.]*0.9075) - [Custo Comissionamento Orç.] + ([Custo Médio Frota Orç.]*[Frota RAC Orç.])
+			
+			```
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		lineageTag: b65205ed-c43f-46d5-bcac-4d42d86e5206
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure '% Assert. Diárias MTD' = [Diárias RA  D-1 | Dia]/[Projeção D-1 | Dia] -1
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: d51ed1e0-d12e-4ae4-96a3-dae56abf4e86
+
+		changedProperty = FormatString
+
+	measure 'Projeção D-1 | Dia' =
+			
+			VAR vHoje = Today()
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			
+			RETURN
+			
+			CALCULATE([Projeção final Gráfico], 'dCalendario'[Dia] < Day(vHoje))
+		formatString: #,0
+		lineageTag: 797e95c2-62f6-4d4b-a3b3-5d67fec0d7d2
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Diárias RA  D-1 | Dia' =
+			
+			VAR vHoje = Today()
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			
+			RETURN
+			
+			CALCULATE([Diárias RA Gráfico], 'dCalendario'[Dia] < Day(vHoje))
+		formatString: #,0
+		lineageTag: d3f0a18a-d581-4d05-b655-554eaa39d1b8
+
+		changedProperty = FormatString
+
+	measure 'Ocupação Realizada  D-1' =
+			
+			VAR vHoje = Today()
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			
+			RETURN
+			
+			CALCULATE([Diárias RA Gráfico], 'dCalendario'[Dia] = Day(vHoje -1))/[Frota Projetada RAC]
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		lineageTag: e5384774-d74b-49a6-82af-165d53532ff4
+
+		changedProperty = FormatString
+
+	measure 'Projeção D-1' =
+			
+			VAR vHoje = Today()
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			
+			RETURN
+			
+			CALCULATE([Projeção final Gráfico], 'dCalendario'[Dia] =  Day(vHoje-1))/[Frota Projetada RAC]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 5ab11932-3e9e-4a32-830c-c0c09b3d3ad0
+
+		changedProperty = FormatString
+
+	measure '% Assert. D-1' = [Ocupação Realizada  D-1]-[Projeção D-1]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: ea7d1d9c-4544-43f5-a336-4ee8577c7449
+
+		changedProperty = FormatString
+
+	measure 'TM Diárias Criadas D-7' =
+			
+			VAR vHoje = Today()
+			VAR vHojeD1 = Today() - 1
+			VAR vMax = vHojeD1 - 6
+			VAR vMesSelecionado = SELECTEDVALUE('dCalendario'[Mês])
+			VAR vAnoSelecionado = SELECTEDVALUE('dCalendario'[Ano])
+			VAR vInicioMesSelecionado = DATE(vAnoSelecionado, vMesSelecionado, 1)
+			VAR vFimMesSelecionado = EOMONTH(vInicioMesSelecionado,0)
+			RETURN
+			CALCULATE(sum(fReservas[Ticket Médio Pro Rata]), fReservas[status]="o", REMOVEFILTERS('dCalendario'), fReservas[Data da Reserva]>=vMax && fReservas[Data da Reserva]<=vHojeD1, fReservas[Data da Retirada] >= vInicioMesSelecionado && fReservas[Data da Retirada]<= vFimMesSelecionado)/CALCULATE(sum(fReservas[Diárias Pro Rata]), fReservas[status]="o",REMOVEFILTERS('dCalendario'), fReservas[Data da Reserva]>=vMax && fReservas[Data da Reserva]<=vHojeD1, fReservas[Data da Retirada] >= vInicioMesSelecionado && fReservas[Data da Retirada]<= vFimMesSelecionado)
+		lineageTag: c2757ea1-cf87-4ee7-a10b-12caf0455708
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'ritmo auxiliar' = ```
+			
+			VAR vHoje = Today()
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			VAR vAno = year(vHoje)
+			VAR MesProjecao = SELECTEDVALUE('dCalendario'[Mês])
+			VAR AnoProjecao = SELECTEDVALUE('dCalendario'[Ano])
+			VAR vInicioMesSelecionado = DATE(AnoProjecao, MesProjecao, 1)
+			VAR vFimMesSelecionado = EOMONTH(vInicioMesSelecionado,0)
+			VAR vResult = IF(MesProjecao=Month(vhoje), IFERROR(([Reservas Criadas Ano Atual (D-X)]/([Reservas Criadas Ano Anterior (D-X)])-1), 0),IFERROR(([Reservas Criadas Ano Atual (D-X)]/([Reservas Criadas Ano Anterior (D-X)])-1), 0))
+			--VAR vResultParametro = IF(MesProjecao=Month(vhoje), IFERROR(([Reservas Criadas Ano Atual (D-X) parametro]/([Reservas Criadas Ano Anterior ----(D-X)])-1), 0),IFERROR(([Reservas Criadas Ano Atual (D-X) parametro]/([Reservas Criadas Ano Anterior (D-X)])-1), 0)) 
+			VAR vParametro = SELECTEDVALUE('Parâmetro ritmo'[Parâmetro ritmo])
+			RETURN
+			
+			        IF(NOT(vParametro), vResult,
+			        DIVIDE([Ritmo parametro Cenario], [Reservas Criadas Ano Anterior (D-X)], 0)-1)
+			```
+		lineageTag: 2cf4423a-a89e-464a-87b0-f2662d2e6f78
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Diárias orçadas' = CALCULATE(sum('fOrçamento'[Valor]), 'fOrçamento'[Indicador]="Diárias", 'dCalendario'[Ano]=SELECTEDVALUE('dCalendario'[Ano]))
+		formatString: #,0
+		lineageTag: ed554cc7-8990-4ffa-80b9-a66ee19520b9
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Dif. diárias orçadas' = [Projeção Total Diárias RAC] - [Diárias orçadas]
+		formatString: #,0
+		lineageTag: ca80c243-a613-4427-8146-9920c34a6407
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Dif diárias absoluto' = [Projeção Total Diárias RAC]/[diárias orçadas]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: d1be9a8d-c9ff-4015-8da4-7e3eff6ed342
+
+		changedProperty = FormatString
+
+	measure '% Ocupação Orç.' = CALCULATE(AVERAGE('fOrçamento'[Valor]), 'fOrçamento'[Indicador]="Ocupação", 'dCalendario'[Ano]=SELECTEDVALUE('dCalendario'[Ano]))
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 8487dd8b-cd6b-4a97-b79d-eae7e81c8251
+
+		changedProperty = FormatString
+
+	measure 'Dif. ocupação orçado' = [% Ocupação RAC Proj.]-[% Ocupação Orç.]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 978593d7-8618-4fc8-b319-5d04ad4be5f0
+
+		changedProperty = FormatString
+
+	measure 'Dif ocupação absoluto' = [% Ocupação RAC Proj.]/[% Ocupação Orç.]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: e206bc77-fd7e-491d-afba-6034fd0aa714
+
+		changedProperty = FormatString
+
+	measure 'Fat. Locação Orç.' = CALCULATE(sum('fOrçamento'[Valor]), 'fOrçamento'[Indicador]="Faturamento Locação", 'dCalendario'[Ano]=SELECTEDVALUE('dCalendario'[Ano]))
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		lineageTag: 05837ef1-8796-4d3f-a610-48acbaae14c6
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Dif. fat locação orçado' = [Fat. Locação RAC]-[Fat. Locação Orç.]
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		lineageTag: e5952818-d37f-4452-9b58-710aee8ed058
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Dif fat locação absoluto' = [Fat. Locação RAC]/[Fat. Locação Orç.]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: dade2793-324c-4ec8-9a17-7a6ac26d13d6
+
+		changedProperty = FormatString
+
+	measure 'Fat. Total Orç.' = CALCULATE(SUM('fOrçamento'[Valor]), 'fOrçamento'[Indicador]="Faturamento Total", 'dCalendario'[Ano]=SELECTEDVALUE('dCalendario'[Ano]))
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		lineageTag: e114262a-28c8-43ee-a9f3-2df669b83a15
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Dif. total RAC orçado' = [Faturamento Total RAC]-[Fat. Total Orç.]
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		lineageTag: 9faed84a-4e36-4c6f-90f9-2fcde47e3689
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Dif total locação absoluto' = [Faturamento Total RAC]/[Fat. Total Orç.]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 259d57fc-ca72-40f2-81d4-4eb88954e62e
+
+		changedProperty = FormatString
+
+	measure 'TM Locação Orç.' = CALCULATE(AVERAGE('fOrçamento'[Valor]), 'fOrçamento'[Indicador]="Tm",'dCalendario'[Ano]=SELECTEDVALUE('dCalendario'[Ano]))
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 28ad3f30-22b3-40fe-900d-39c8ce669403
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Dif. tm locação orçado' = [TM Locação RAC]-[TM Locação Orç.]
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 3dc55878-360c-4d8f-af74-961d51981262
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Dif. tm locação absoluto' = [TM Locação RAC]/[TM Locação Orç.]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: daa39c40-6537-47f2-b70c-93c8196e4430
+
+		changedProperty = FormatString
+
+	measure 'Dif MC Locação' = [Massa Crítica Locação RAC]-[Massa Crítica Locação RAC Orç.]
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		lineageTag: a5dd66ab-8199-4031-904f-2b1a556d796e
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Dif MC Locação abs' = [Massa Crítica Locação RAC]/[Massa Crítica Locação RAC Orç.]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: d1aca920-e69a-4083-9e32-173ca29af797
+
+		changedProperty = FormatString
+
+	measure 'Dif MC total' = [Massa Crítica Total RAC]-[Massa Crítica Total RAC Orç.]
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		lineageTag: defcb7b4-1853-420b-b11f-82f4195607e9
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Dif MC abs' = [Massa Crítica Total RAC]/[Massa Crítica Total RAC Orç.]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: cd39e572-1753-4b49-bb35-a799f12dbe16
+
+		changedProperty = FormatString
+
+	measure 'DMA Orç.' = CALCULATE(AVERAGE('fOrçamento'[Valor]), 'fOrçamento'[Indicador]="DMA OPERACAO", 'dCalendario'[Mês]=SELECTEDVALUE('dCalendario'[Mês]), 'dCalendario'[Ano]=SELECTEDVALUE('dCalendario'[Ano]))
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 5b022f71-626b-4674-bcf8-2e12b2950cce
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure '% Comissionamento Orçado' =
+			
+			CALCULATE(AVERAGE('fOrçamento'[Valor]), 'fOrçamento'[Indicador]="% Comissionamento", 'dCalendario'[Ano]=SELECTEDVALUE('dCalendario'[Ano]))
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 15ea7aca-50ae-4662-b4c0-cbac06dcd974
+
+		changedProperty = FormatString
+
+	measure 'Fat. Agregado' =
+			
+			VAR vHojeD1 = Today() - 1
+			VAR vHojeD7 = vHojeD1 - 7
+			RETURN
+			[Valor Agregado Operações RA] + (CALCULATE([DMA Projetado], dCalendario[Date]>=vHojeD7 && dCalendario[Date]<=vHojeD1) *([Projeção Diárias Futuras Gráfico]+[Diárias RES c/ Quebra]))
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		lineageTag: baa812e7-74f0-416e-9c5b-b544c63d5ba5
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Fat. Agregado Orç.' = [DMA total orç.]*[Diárias orçadas]
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 286cef58-1b66-476d-abad-668045ba361f
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Custo Comissionamento' = [Fat. Locação RAC]*([% Comissionamento Proj.]*0.9075)
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		lineageTag: a4eb9eb3-6930-49d3-9a3d-837651f0145a
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Custo Comissionamento Orç.' = [Fat. Locação Orç.]*([% Comissionamento Orçado]*0.9075)
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		lineageTag: 60816dff-1c9b-4bf8-9b8e-9e1e08d5a1f8
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Frota RAC Orç.' = CALCULATE(SUM('fOrçamento'[Valor]), 'fOrçamento'[Indicador] = "Frota", 'dCalendario'[Ano]=SELECTEDVALUE('dCalendario'[Ano]))
+		formatString: #,0
+		lineageTag: f7ccff24-c427-460a-aa1a-5a3e7a8a5adb
+
+		changedProperty = FormatString
+
+	measure 'Custo Médio Frota Orç.' = CALCULATE(AVERAGE('fOrçamento'[Valor]), 'fOrçamento'[Indicador]="Custo Médio líquido por carro")
+		lineageTag: 201151a6-e34b-4661-ae05-353e3cf693b6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Dif. vs Agregado' = [Fat. Agregado Total]-[Fat. Agregado Orç.]
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		lineageTag: 3315700d-7e5e-4d9d-b5a8-eda638ebc83b
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure '% Dif. vs Agregado' = [Fat. Agregado Total]/[Fat. Agregado Orç.]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 79359e53-3db6-4b82-a8be-15bd754db628
+
+		changedProperty = FormatString
+
+	measure 'Dif. DMA' = [DMA Projetado Final]-[DMA Orç.]
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 3022ab98-fd3c-4c03-9c88-53690474cfd5
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Dif. % Comissionamento' = [% Comissionamento Proj.]-[% Comissionamento Orçado]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 8ab11cde-160e-4b58-b886-e9af2b8e1751
+
+		changedProperty = FormatString
+
+	measure '% Dif. % Comissionamento' = [% Comissionamento Proj.]/[% Comissionamento Orçado]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 9ffbfee6-439e-4796-94e8-4fbbcb473a10
+
+		changedProperty = FormatString
+
+	measure 'Dif. Comissionamento' = [Custo Comissionamento]-[Custo Comissionamento Orç.]
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		lineageTag: 5e1957f3-fcff-457d-8a9c-5bbc0e92ae7a
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure '% Dif. Comissionamento' = [Custo Comissionamento]/[Custo Comissionamento Orç.]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: fa9aa1e8-68be-4b0b-b238-422a110d3758
+
+		changedProperty = FormatString
+
+	measure 'Dif. Frota' = [Frota Real + Proj.] - [Frota RAC Orç.]
+		formatString: #,0
+		lineageTag: 5a4c3293-bc4f-420e-abf7-893402d7d364
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Nova projeção Gráfico' =
+			
+			VAR vProjecao = [Projeção Diárias vs AA Gráfico]
+			VAR vColchaoOportunidade =  [Colchão Oportunidade Gráfico]
+			
+			RETURN
+			
+			IF(
+			    vProjecao > vColchaoOportunidade
+			    , vColchaoOportunidade
+			    , vProjecao
+			)
+		formatString: #,0
+		lineageTag: 47eda710-37a2-47a4-808e-450bec4ee16a
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure '% Dif. DMA' = [DMA Projetado Final]/[DMA Orç.]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 01b220e5-5456-47df-8050-73742c28163d
+
+		changedProperty = FormatString
+
+	measure '% Dif. Frota' =
+			[Frota Real + Proj.]--[Frota Projetada RAC]
+			/[Frota RAC Orç.]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 54049b52-4079-4585-92bb-99ed5fbaf523
+
+		changedProperty = FormatString
+
+	measure 'Diárias RAC Parcial Acum. D-1' = CALCULATE([Diárias RA], 'dCalendario'[Dia]<day(TODAY()))
+		formatString: #,0
+		lineageTag: 74d3a254-08bd-4de9-8689-c396d251e589
+
+		changedProperty = FormatString
+
+	measure '% Assert. Ocup. D-1' = [Projeção D-1] - [Ocupação Realizada  D-1]+1
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 335620d5-ff85-49fb-873b-5992a72307c3
+
+		changedProperty = FormatString
+
+	measure 'Ocupação Realizada D-15' =
+			
+			VAR vHoje = Today()
+			VAR vD15 = Today()-15
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			
+			RETURN
+			
+			IFERROR(CALCULATE([Diárias RA Gráfico], 'dCalendario'[Dia]>day(vD15) && 'dCalendario'[Dia] < Day(vHoje))/([Frota Projetada RAC]*14), 0)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: d44d2c87-db5a-4d84-8146-89f099837679
+
+		changedProperty = FormatString
+
+	measure 'Projeção D-15' =
+			
+			VAR vHoje = Today()
+			VAR vD15= Today() - 15
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			
+			RETURN
+			
+			iferror(SUMX('dCalendario', CALCULATE([Projeção final Gráfico], 'dCalendario'[Dia]>day(vD15) && 'dCalendario'[Dia]<day(vHoje))/([Frota Projetada RAC]*14)), 0)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 45c85ed4-b383-41d3-998f-84dc9d649059
+
+		changedProperty = FormatString
+
+	measure '% Assert. Ocup. D-15' = IFERROR([Projeção D-15] - [Ocupação Realizada D-15], 0)+1
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 7f096950-e144-401b-809f-abd60e5f0db2
+
+		changedProperty = FormatString
+
+	measure 'Frota ativa rac FLT' = CALCULATE(SUM(fFrota_acumulada[frota]), fFrota_acumulada[status] = "Disponível" || fFrota_acumulada[status] = "Em contrato", fFrota_acumulada[proposito]=0)/4
+		lineageTag: 23ff02b8-5680-4583-a3b8-7ddc4fb6221d
+
+	measure 'Diárias RA Pico' =
+			
+			VAR vHoje = Today()
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			VAR vAno = year(vHoje)
+			VAR MesProjecao = SELECTEDVALUE('dCalendario'[Mês])
+			VAR AnoProjecao = SELECTEDVALUE('dCalendario'[Ano])
+			VAR vInicioMesSelecionado = DATE(AnoProjecao, MesProjecao, 1)
+			VAR vFimMesSelecionado = EOMONTH(vInicioMesSelecionado,0)
+			RETURN
+			
+			CALCULATE(sum('fLocaçãoMédia'[Locação Média]), 'fLocaçãoMédia'[Tipo]="RA", Month('fLocação'[RangeDatas])=MesProjecao && YEAR('fLocação'[RangeDatas])=AnoProjecao)
+		formatString: 0
+		lineageTag: a58b418b-027e-4647-a864-4021621b548c
+
+	measure 'Diárias RES Pico' =
+			
+			VAR vHoje = Today()
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			VAR vAno = year(vHoje)
+			VAR MesProjecao = SELECTEDVALUE('dCalendario'[Mês])
+			VAR AnoProjecao = SELECTEDVALUE('dCalendario'[Ano])
+			VAR vInicioMesSelecionado = DATE(AnoProjecao, MesProjecao, 1)
+			VAR vFimMesSelecionado = EOMONTH(vInicioMesSelecionado,0)
+			RETURN
+			
+			CALCULATE(sum('fLocaçãoMédia'[Locação Média]), 'fLocaçãoMédia'[Tipo]="RES", Month('fLocação'[RangeDatas])=MesProjecao && YEAR('fLocação'[RangeDatas])=AnoProjecao)
+		formatString: 0
+		lineageTag: 857e5882-e3fa-42ab-9f04-3eba0e2e8b22
+
+	measure 'Diárias RES c/ Quebra Pico' =
+			
+			Calculate([Diárias RES Pico] * (1-(CALCULATE([Quebra (D-7) D0], 'dCalendario'[Date]>=Today()))))
+		lineageTag: 90e37ad5-f5bd-4119-acd6-9a6c81cf029e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Projeção Pico' = [Diárias RA Pico] + [Diárias RES c/ Quebra Pico] + [Nova projeção Pico]
+		formatString: 0
+		lineageTag: fc6f4bf8-083a-440c-906c-e998b4b940e3
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure '% Pico Ocupação Proj.' = iferror([Projeção Pico]/[Frota Projetada RAC], blank())
+		formatString: 0%;-0%;0%
+		lineageTag: f0960889-5505-4d3a-82cc-6d91c8d6aac9
+
+		changedProperty = FormatString
+
+	measure 'Diárias Criadas AA Pico' = ```
+			
+			VAR vHoje = today() 
+			VAR vHojeAA = TODAY() - 365
+			VAR vMes = Month(vHojeAA)
+			VAR vAno = Year(vHojeAA)
+			VAR vFimMes = EOMONTH(vHojeAA,0)
+			VAR vInicioMes = DATE(vAno, vMes, 1)
+			VAR MesProjecao = SELECTEDVALUE('dCalendario'[Mês])
+			VAR AnoProjecao = SELECTEDVALUE('dCalendario'[Ano])
+			VAR vAno1 = AnoProjecao - 1
+			VAR vInicioMesSelecionado = DATE(vAno1, MesProjecao, 1)
+			VAR vFimMesSelecionado = EOMONTH(vInicioMesSelecionado,0)
+			
+			
+			RETURN
+			IF (SELECTEDVALUE('dCalendario'[mês])=month(vHoje),
+			Calculate(sum(fReservas_nova[Diárias Pro Rata]), REMOVEFILTERS('dCalendario'[Ano]), fReservas_Nova[data_reserva]>= vHojeAA,fReservas_nova[RangeDatas]>=vInicioMes && fReservas_Nova[RangeDatas]<=vFimMesSelecionado),
+			Calculate(sum(fReservas_nova[Diárias Pro Rata]), REMOVEFILTERS('dCalendario'[Ano]), fReservas_Nova[data_reserva]>= vHojeAA, fReservas_Nova[RangeDatas]>=vInicioMesSelecionado && fReservas_Nova[RangeDatas]<=vFimMesSelecionado))
+			```
+		formatString: 0
+		lineageTag: bd316f95-5654-4aad-8028-eebb1da956a3
+
+	measure 'Projeção Diárias vs AA Pico' = ```
+			
+			VAR vHoje = Today() - 1
+			VAR vMes = SELECTEDVALUE('dCalendario'[Mês])
+			
+			RETURN 
+			(1+[Ritmo vs AA Gráfico])*[Diárias Criadas AA Pico]*(1-[Quebra (D-7) Gráfico])
+			```
+		lineageTag: 5eea87c4-5504-4649-89f0-bf4726140caa
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Nova projeção Pico' =
+			
+			VAR vProjecao = [Projeção Diárias vs AA Pico]
+			VAR vColchaoOportunidade = [Colchão Oportunidade Pico]
+			RETURN
+			IF(vProjecao>vColchaoOportunidade,  0.95*vColchaoOportunidade, vProjecao)
+		lineageTag: 6b0f8f43-1676-4b82-8fcc-14e6fd060e35
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Colchão Oportunidade Pico' = ```
+			
+			VAR vHoje = today() 
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			VAR vDateDif = DATEDIFF(vHoje, vFimMes, DAY)
+			VAR MesProjecao = SELECTEDVALUE('dCalendario'[Mês])
+			VAR AnoProjecao = SELECTEDVALUE('dCalendario'[Ano])
+			VAR vInicioMesSelecionado = DATE(AnoProjecao, MesProjecao, 1)
+			VAR vFimMesSelecionado = EOMONTH(vInicioMesSelecionado,0)
+			
+			RETURN
+			IF (SELECTEDVALUE('dCalendario'[mês])=month(vHoje),
+			((CALCULATE(sum('fFrota_Projetada'[Valor]), 'fFrota_Projetada'[Date]>= vHoje)) - [Diárias RA Pico] + [Diárias RES Pico]), ((CALCULATE(SUM('fFrota_Projetada'[Valor]), Month('fFrota_Projetada'[Date])=MesProjecao && Year('fFrota_Projetada'[Date])=AnoProjecao) - ([Diárias RA Pico] + [Diárias RES Pico]))))
+			```
+		lineageTag: ab7c1361-808c-4abc-880b-6a800a237162
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Frota Real + Proj.' = ```
+			
+			VAR vHoje = Today()
+			VAR vMes = Month(vHoje)
+			VAR vAno = Year(vHoje)
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			VAR vDateDiff = DATEDIFF(vInicioMes, vFimMes, DAY)
+			VAR vD1 = vHoje - 1
+			VAR MesProjecao = SELECTEDVALUE('dCalendario'[Mês])
+			VAR AnoProjecao = SELECTEDVALUE('dCalendario'[Ano])
+			VAR vInicioMesSelecionado = DATE(AnoProjecao, MesProjecao, 1)
+			VAR vFimMesSelecionado = EOMONTH(vInicioMesSelecionado,0)
+			
+			RETURN
+			IF(MesProjecao = vMes, 
+			(CALCULATE([Frota ativa rac FLT], fFrota_acumulada[data_de_criacao]>=vInicioMes && fFrota_acumulada[data_de_criacao]<vHoje) + CALCULATE(sum('fFrota_Projetada'[Valor]), 'fFrota_Projetada'[Date]>=vHoje && 'fFrota_Projetada'[Date]<=vFimMes))/Day(vFimMes), 
+			IF(AnoProjecao < vAno || (AnoProjecao = vAno && MesProjecao < vMes) , (CALCULATE([Frota ativa rac FLT], fFrota_acumulada[data_de_criacao]>=vInicioMesSelecionado && fFrota_acumulada[data_de_criacao]<=vFimMesSelecionado))/Day(vFimMesSelecionado), 
+			(CALCULATE(sum('fFrota_Projetada'[Valor]), 'fFrota_Projetada'[Date]>=vInicioMesSelecionado && 'fFrota_Projetada'[Date]<=vFimMesSelecionado))/Day(vFimMesSelecionado)))
+			```
+		formatString: #,0
+		lineageTag: 7319ad7d-63ba-4d18-95c4-d473e04354be
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Frota Real + Proj. | Dia' = ```
+			
+			VAR vHoje = Today()
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			VAR vDateDiff = DATEDIFF(vInicioMes, vFimMes, DAY)-1
+			VAR vD1 = vHoje - 1
+			
+			RETURN
+			IFERROR(IF(SELECTEDVALUE('dCalendario'[Mês]) = Month(vHoje), 
+			CALCULATE([Frota ativa rac FLT], fFrota_acumulada[data_de_criacao]<vHoje) + CALCULATE(sum('fFrota_Projetada'[Valor]), 'fFrota_Projetada'[Date]>=vHoje), IF((SELECTEDVALUE('dCalendario'[Ano])=YEAR(vHoje) && SELECTEDVALUE('dCalendario'[Mês]) < Month(vHoje)) || SELECTEDVALUE('dCalendario'[Ano])< YEAR(vhoje), SUMX('dCalendario', [Frota ativa rac FLT]), SUMX('dCalendario', [Frota Projetada RAC]))), 0)
+			```
+		formatString: #,0
+		lineageTag: 024f09b4-4bcd-44fb-970d-47b8b641cba8
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Projeção Diárias Futuras Gráfico' =
+			
+			VAR vHoje = Today()
+			VAR vMes = Month(vHoje)
+			VAR vAno = Year(vHoje)
+			VAR vDiaSelecionado = SELECTEDVALUE('dCalendario'[Dia],0)
+			VAR vMesSelecionado = SELECTEDVALUE('dCalendario'[Mês])
+			VAR vAnoSelecionado = SELECTEDVALUE('dCalendario'[Ano])
+			RETURN
+			IF(
+			    vMesSelecionado<vMes && vAnoSelecionado < vAno
+			        , 0
+			        , IF(
+			            vDiaSelecionado = 0
+			                , SUMX(SUMMARIZE(fReservas, 'dCalendario'[Dia], 'dLojas'[Nome da Loja]), [Nova projeção Gráfico])
+			                , SUMX('dLojas', [Nova projeção Gráfico])
+			        )
+			)
+		formatString: #,0
+		lineageTag: db969f21-1321-4de0-9bb5-8d0adc455511
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Projeção Pico2' = AVERAGEX('dHoras', [Projeção Pico])
+		formatString: 0
+		lineageTag: b069f144-3151-4915-bb14-1a0d5e666d15
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Valor Projeção' =
+			
+			VAR vParametro = SELECTEDVALUE('Parâmetro Ritmo'[Parâmetro Ritmo])
+			VAR vCalculo = [TM Diárias Criadas] * [Projeção Diárias Futuras Gráfico]
+			VAR vResult =
+			    IF(
+			        vCalculo < 0
+			            , blank()
+			            ,vCalculo
+			    )
+			
+			RETURN
+			
+			vResult
+		lineageTag: 159ccc63-60ab-4c34-9269-f3fc7ed695bb
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Mês Título' = SELECTEDVALUE('dCalendario'[Nome mês])
+		lineageTag: cab86c49-50de-497b-b05e-c95cc655518a
+
+	measure 'Ano Título' = SELECTEDVALUE('dCalendario'[Ano])
+		formatString: 0
+		lineageTag: ef94995e-2cf0-4b77-be17-3cc0a4bae1b6
+
+	measure 'Valor Agregado Operações RA' =
+			
+			VAR vHoje = Today()
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			
+			RETURN
+			
+			Calculate(sum('fLocação'[valor_prorata_extras]), 'fLocação'[Tipo]="RA")
+		lineageTag: e8595a3d-5981-4732-bc31-ec5716b13450
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'DMA Projetado' =
+			
+			// VAR vHoje = TODAY() - 1
+			// VAR vHojeD7 = Today() - 8
+			// RETURN
+			// CALCULATE([Valor Agregado RA], 'dCalendario'[Date]>=vHojeD7 && 'dCalendario'[Date]<=vHoje)/CALCULATE(sum('fLocação'[Locação]), 'fLocação'[Tipo]="RA",  'dCalendario'[Date]>=vHojeD7 && 'dCalendario'[Date]<=vHoje)
+			VAR vHoje = TODAY() - 1
+			VAR vHojeD7 = Today() - 8
+			RETURN
+			CALCULATE(sum('fLocação'[extras]), 'fLocação'[Tipo]="RA",  'fLocação'[data_inicio_reserva]>=vHojeD7 && 'fLocação'[data_inicio_reserva]<=vHoje)
+			/CALCULATE(sum('fLocação'[diarias]), 'fLocação'[Tipo]="RA", 'fLocação'[data_inicio_reserva]>=vHojeD7 && 'fLocação'[data_inicio_reserva]<=vHoje)
+		formatString: "R$"\ #,0.000;-"R$"\ #,0.000;"R$"\ #,0.000
+		lineageTag: e51b4058-9928-467f-a7af-b59e0d3b47b2
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'DMA Projetado Final' = [Fat. Agregado]/[Projeção Total Diárias RAC (Só diárias RA)]
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 15725e75-b959-4032-a972-237471c36c0b
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Diárias Criadas AA Gráfico 2' = SUMX(CROSSJOIN(VALUES('dCalendario'[Dia]), values('dLojas'[Nome da Loja])), [Diárias Criadas AA Gráfico])
+		formatString: 0
+		lineageTag: a633c0fd-145e-486e-bfd1-29a247fdf8ab
+
+	measure 'Quebra (D-7) D1' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'), fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N", fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-1)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-1)
+			
+			/*((CALCULATE(DISTINCTCOUNT('4 Locação2'[id]), ALL('0 Calendario'), '4 Locação2'[data_inicio_reserva]>=vMaxDataDA && '4 Locação2'[data_inicio_reserva]<=vMinData)
+			/
+			CALCULATE(
+			    DISTINCTCOUNT(Consulta1[Codigo da Reserva]), ALL('0 Calendario'), Consulta1[Data da Retirada] >= vMaxDataDA &&  Consulta1[Data da Retirada]<= vMinData, Consulta1[Range MOD DATE]<=0 && Consulta1[Range MOD DATE]>=-1))-1)*-1*/
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: b0e8f195-c4fb-4644-a3f1-1d7cde78bbce
+
+	measure 'Quebra (D-7) D3' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'), fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N", fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-3)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-3)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: f1fac193-f92b-49f6-a50c-a481db001390
+
+	measure 'Quebra (D-7) D4' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N", fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-4)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-4)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: e54e0e97-8acd-45b4-a87d-fb5575832732
+
+	measure 'Quebra (D-7) D5' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'), fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N", fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-5)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-5)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 5e470ad6-2951-4ea3-ab21-03e64eb060f7
+
+	measure 'Quebra (D-7) D6' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N", fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-6)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-6)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: b21dea66-f97f-42d9-b3d6-1e9cfcf23f39
+
+	measure 'Quebra (D-7) D7' = ```
+			
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N", fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData)
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 0466cdfc-2998-4f59-bb28-ae6f0a91312b
+
+	measure 'Quebra (D-7) D2' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'), fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N", fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-2)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-2)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: c99583f0-2c31-4cd5-8d03-505cd3f91846
+
+	measure 'Reservas Criadas Ano Anterior Parametro (D-X)' =
+			
+			
+			VAR vHojeAA = Today() - 365
+			VAR vMaxDataAA = (vHojeAA - 6)
+			VAR vMes = SELECTEDVALUE('dCalendario'[Mês])
+			VAR vYear = SELECTEDVALUE('dCalendario'[Ano]) - 1
+			VAR vInicioMesSelecionado = DATE(vYear, vMes, 1)
+			VAR vFimMesSelecionado = EOMONTH(vInicioMesSelecionado,0)
+			VAR vParametro = SELECTEDVALUE('Parâmetro ritmo'[Parâmetro ritmo])
+			VAR vParametro2 = IF(vParametro, vParametro + 1, 1)
+			RETURN
+			
+			CALCULATE([Reservas Criadas], REMOVEFILTERS('dCalendario'),
+			fReservas[Data da Reserva]>= vMaxDataAA && fReservas[Data da Reserva]<= vHojeAA, fReservas[Data da Retirada]>=vInicioMesSelecionado &&  fReservas[Data da Retirada]<=vFimMesSelecionado) * ( vParametro2)
+		formatString: #,0
+		lineageTag: 29b47476-9bb4-4c64-905b-ad76aa6a0bbd
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Ritmo parametro Cenario' = ```
+			
+			 var vAnoAtual = CALCULATE([Reservas Criadas Ano Atual (D-X)], ALL(dLojas), dLojas[Nome da Loja]<> BLANK())
+			 var vAnoAnterior = CALCULATE([Reservas Criadas Ano Anterior Parametro (D-X)], dLojas[Nome da Loja]<> BLANK())
+			 VAR vLoja = SELECTEDVALUE(dLojas[codigo_loja_retirada])
+			 VAR vteste = CALCULATE([Reservas Criadas Ano Anterior Parametro (D-X)],ALL(dLojas), dLojas[Nome da Loja]<> BLANK())
+			 RETURN
+			  ([Reservas Criadas Ano Atual (D-X)]/ vAnoAtual)* vteste --vteste
+			//  IF(ISBLANK(vLoja),
+			//   ([Reservas Criadas Ano Atual (D-X)]/vAnoAtual) *vAnoAnterior,
+			//   ([Reservas Criadas Ano Atual (D-X)] /CALCULATE([Reservas Criadas Ano Anterior Parametro (D-X)],ALL(dLojas), dLojas[Nome da Loja]<> BLANK())) *vteste
+			```
+		lineageTag: 37abbca4-1aed-4c6d-bf3a-3145eaea5cf9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Meta novas reservas' =
+			
+			if(Medidas[Diárias orçadas]- Medidas[Diárias RA]- Medidas[Diárias RES c/ Quebra] <0, 0, CALCULATE(Medidas[Diárias orçadas]- Medidas[Diárias RA]- Medidas[Diárias RES c/ Quebra]))--/ [Teste Reservas Criadas Ano Anterior (D-X)])-1)
+		lineageTag: 3799fed7-1959-49e9-897c-c45f8d241102
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Teste Diarias Criadas Ano Anterior (D-X)' = ```
+			
+			VAR vHoje = Today()
+			VAR vDiaPassado = TODAY()- 366
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			VAR vAno = year(vHoje) 
+			VAR MesProjecao = SELECTEDVALUE('dCalendario'[Mês])
+			VAR AnoProjecao = SELECTEDVALUE('dCalendario'[Ano])-1
+			VAR vInicioMesSelecionado = DATE(AnoProjecao, MesProjecao, 1)
+			VAR vFimMesSelecionado = EOMONTH(vInicioMesSelecionado,0)
+			RETURN
+			// // vDiaPassado & vFimMesSelecionado
+			// CALCULATE(sum(Base_reservas2023[Locação]), Base_reservas2023[Data da Reserva] >=vDiaPassado && Base_reservas2023[Data da Reserva] <=vFimMesSelecionado,Base_reservas2023[RangeDatas]>=vDiaPassado &&  Base_reservas2023[RangeDatas] <=vFimMesSelecionado, Base_reservas2023[status]= "F"
+			// )
+			SUMX('dLojas', 
+			([Diárias Criadas AA Gráfico 2])*(1-[Quebra (D-7) D7]))
+			```
+		lineageTag: 10fb7db3-7e5a-4c6b-9478-51df964f4e9a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Meta Ritmo %' = (([Diárias orçadas]- [Diárias RA]- [Diárias RES c/ Quebra])/ [Teste Diarias Criadas Ano Anterior (D-X)])-1
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 8e78630f-fd66-4f4d-907e-325690d684d8
+
+	measure 'TESTE Projeção Total Diárias RAC' = ```
+			
+			SUMX('dLojas', [Diárias RA] + [Diárias RES c/ Quebra] )+ 
+			[Nova projeção Gráfico]
+			```
+		lineageTag: 51d3bd87-7a98-4eac-b532-2cfcbfcd5a91
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% Ocupação RAC | dia teste' =
+			
+			
+			VAR vHoje = Today()
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			VAR vDateDiff = DATEDIFF(vInicioMes, vFimMes, DAY)
+			VAR vD1 = vHoje - 1
+			VAR vParametro = SELECTEDVALUE('Parâmetro ritmo'[Parâmetro ritmo])
+			
+			RETURN
+			[Projeção Total Diárias RAC]
+			//     IF(NOT(vParametro), [Projeção Total Diárias RAC],
+			// [TESTE Projeção Total Diárias RAC])
+		lineageTag: f3116901-9b56-4444-83ae-22ea9637a9d6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Switch Projeção Diárias Futuras Gráfico' =
+			
+			VAR vParametro = SELECTEDVALUE('Parâmetro Ritmo'[Parâmetro Ritmo])
+			RETURN
+			[Projeção Diárias Futuras Gráfico]
+			// IF(NOT(vParametro),
+			// [Projeção Diárias Futuras Gráfico], [Nova projeção Gráfico])
+		formatString: #,0
+		lineageTag: 2528941f-8387-4785-8e9f-1eea4a680c08
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Quebra (D-7) D30' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N", fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-30)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-30)
+		lineageTag: dbf5fe85-1784-4b90-89ad-b375496cfab3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Quebra (D-7) D7 (Res)' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N", fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-7)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-7)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 620d0c60-0dba-4843-a521-171fcd6770bf
+
+	measure 'Ticket Medio RA' = [Valor RA]/ [Diárias RA]
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: cef0e9ac-bcc2-40da-ba4e-0d7697c4c415
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Ticket Medio RES C/Quebra' = [Valor RES c/ Quebra]/ [Diárias RES c/ Quebra]
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 566ea870-5aef-4d79-bf19-579c815eb0fd
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Fat. Agregado Reserva Projetada' = [Valor Agregado Reserva RA] + [Valor Agregado Reserva RES] + ([DMA Reservas Diárias Criadas D-7]*([Projeção Diárias Futuras Gráfico]))
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		lineageTag: 31bf3b0c-7a32-4065-9057-5d5eb3341c33
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Valor Agregado Reserva RA' =
+			
+			VAR vHoje = Today()
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			
+			RETURN
+			
+			Calculate(sum('fLocação'[valor_prorata_extras_reserva]), 'fLocação'[Tipo]="RA")
+		lineageTag: 5c8fd409-dfac-4c74-a01f-3f375f9933dc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'DMA Projetado Reserva' =
+			
+			// VAR vHoje = TODAY() - 1
+			// VAR vHojeD7 = Today() - 8
+			// RETURN
+			// CALCULATE([Valor Agregado RA], 'dCalendario'[Date]>=vHojeD7 && 'dCalendario'[Date]<=vHoje)/CALCULATE(sum('fLocação'[Locação]), 'fLocação'[Tipo]="RA",  'dCalendario'[Date]>=vHojeD7 && 'dCalendario'[Date]<=vHoje)
+			VAR vHoje = TODAY() - 1
+			VAR vHojeD7 = Today() - 8
+			RETURN
+			CALCULATE(sum('fLocação'[extras reserva]), 'fLocação'[Tipo]="RA", all(dCalendario), 'fLocação'[data_inicio_reserva]>=vHojeD7 && 'fLocação'[data_inicio_reserva]<=vHoje, 'fLocação'[extras reserva]> 0)
+			/CALCULATE(sum('fLocação'[diarias]), 'fLocação'[Tipo]="RA", all(dCalendario), 'fLocação'[data_inicio_reserva]>=vHojeD7 && 'fLocação'[data_inicio_reserva]<=vHoje, 'fLocação'[extras reserva]> 0)
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 9bfe6125-dd26-4587-9260-78d94933cb4e
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'DMA Projetado Reserva Final' = [Fat. Agregado Reserva Projetada]/[Projeção Total Diárias RAC (Só diárias RA)]
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 442389d3-8a1a-42ed-bb8f-9e767ffc09de
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'DMA Reservas Diárias Criadas D-7' =
+			
+			VAR vHoje = Today()
+			VAR vHojeD1 = Today() - 1
+			VAR vMax = vHojeD1 - 6
+			VAR vMesSelecionado = SELECTEDVALUE('dCalendario'[Mês])
+			VAR vAnoSelecionado = SELECTEDVALUE('dCalendario'[Ano])
+			VAR vInicioMesSelecionado = DATE(vAnoSelecionado, vMesSelecionado, 1)
+			VAR vFimMesSelecionado = EOMONTH(vInicioMesSelecionado,0)
+			RETURN
+			CALCULATE(sum(fReservas[Extras Reserva Pro-Rata]), REMOVEFILTERS('dCalendario'), fReservas[Data da Reserva]>=vMax && fReservas[Data da Reserva]<=vHojeD1)/CALCULATE(COUNT(fReservas[Codigo da Reserva]),REMOVEFILTERS('dCalendario'), fReservas[Data da Reserva]>=vMax && fReservas[Data da Reserva]<=vHojeD1)
+			// CALCULATE(sum(fReservas[Extras Reserva Pro-Rata]), REMOVEFILTERS('dCalendario'), fReservas[Data da Reserva]>=vMax && fReservas[Data da Reserva]<=vHojeD1, fReservas[Data da Retirada] >= vInicioMesSelecionado && fReservas[Data da Retirada]<= vFimMesSelecionado)/CALCULATE(COUNT(fReservas[Codigo da Reserva]),REMOVEFILTERS('dCalendario'), fReservas[Data da Reserva]>=vMax && fReservas[Data da Reserva]<=vHojeD1, fReservas[Data da Retirada] >= vInicioMesSelecionado && fReservas[Data da Retirada]<= vFimMesSelecionado)
+		lineageTag: db71b01e-9347-4ace-82dc-c07f26c23edf
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'DMA Projetado TOTAL Final' = [DMA Projetado Reserva Final] + [DMA Projetado Final]
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: d5debc0b-c1d8-4d8b-8deb-32ca1d44a0d6
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Fat. Agregado Total' =
+			[DMA Projetado TOTAL Final]* [Projeção Total Diárias RAC]
+			--[Fat. Agregado] + [Fat. Agregado Reserva]
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		lineageTag: 88675352-8d12-4d08-a3f6-975861a4d191
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure TBD = "TBD"
+		lineageTag: bfbb0c67-b0f2-45bf-91a2-107f30384d83
+
+	measure 'Meta agregado reservas' = CALCULATE(AVERAGE('fOrçamento'[Valor]), 'fOrçamento'[Indicador]="DMA RESERVA", 'dCalendario'[Ano]=SELECTEDVALUE('dCalendario'[Ano]))
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 6a63ada8-f80b-4628-ac38-6846f6a79fde
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Teste DMA Projetado Pro-rata' = CALCULATE(sum('fLocação'[valor_prorata_extras]), 'fLocação'[Tipo]="RA")/sum('fLocação'[Locação])
+		lineageTag: b1aebc04-1cf1-4f4b-a93a-dc2c8100fe66
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Dif. DMA Reservas' = [DMA Projetado Reserva Final] - [Meta agregado reservas]
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: debfa003-d7e0-4351-a5fd-72d1fc2d4ee6
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure '% Dif. DMA reservas' = [DMA Projetado Reserva Final]/[Meta agregado reservas]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: d0d15d47-20d1-4dbe-b5c9-4b85b4034ebd
+
+	measure 'DMA total orç.' = [DMA Orç.] + [DMA RES Orç.]
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 763c0488-9a34-4418-aa57-b927bea9479f
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Dif. DMA Total' = [DMA Projetado TOTAL Final] - [DMA total orç.]
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 68824670-5b24-470b-9509-fdb4dc139e32
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure '% Dif. DMA Total' = [DMA Projetado TOTAL Final]/[DMA total orç.]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 94ce1544-2e6b-4cf8-841e-5912853ca502
+
+	measure 'Valor Agregado Reserva RES' =
+			
+			VAR vHoje = Today()
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			
+			RETURN
+			
+			Calculate(sum('fLocação'[valor_prorata_extras_reserva]), 'fLocação'[Tipo]="RES")
+		lineageTag: f68896ab-6d04-4e61-97d5-dea3041a1982
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Valor RES' = CALCULATE(sum('fLocação'[valor_prorata2]), 'fLocação'[Tipo]="RES")
+		formatString: #,0.00
+		lineageTag: a1ea73e8-6ac6-474e-bda8-bb9ca9d008fb
+
+	measure 'DMA RES Orç.' = CALCULATE(AVERAGE('fOrçamento'[Valor]), 'fOrçamento'[Indicador]="DMA RESERVA",'dCalendario'[Ano]=SELECTEDVALUE('dCalendario'[Ano]))
+		lineageTag: d8a9f4f3-800c-4da3-a561-30945f216c35
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Fat. Agregado Orç. (RES)' = [DMA RES Orç.]*[Diárias orçadas]
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		lineageTag: 3c2be438-d73b-4505-8a7a-d689befa117b
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Fat. Agregado Orç. (OP)' = [DMA Orç.]*[Diárias orçadas]
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		lineageTag: 830e65f6-197e-4eb1-98e4-adc68ff6b298
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Dif. vs Agregado (RES)' = [Fat. Agregado Reserva Projetada]-[Fat. Agregado Orç. (RES)]
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		lineageTag: 7b7abf87-285c-48ec-b9b9-2390785bf0d7
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Dif. vs Agregado (OP)' = [Fat. Agregado]-[Fat. Agregado Orç. (OP)]
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		lineageTag: c6987ca3-954b-498e-9f27-af6a9a4a2e6b
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure '% Dif. vs Agregado (RES)' = [Fat. Agregado Reserva Projetada]/[Fat. Agregado Orç. (RES)]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 0fa77eee-ae6b-4fcf-9025-961328b2b779
+
+	measure '% Dif. vs Agregado (OP)' = [Fat. Agregado]/[Fat. Agregado Orç. (OP)]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 12ff253e-f659-4be7-a676-2a8f49de499b
+
+	measure teste = ```
+			
+			VAR vHoje = today() 
+			VAR vHojeAA = TODAY() - 365
+			VAR vHojeAAPOA = TODAY() - 728
+			VAR vMes = Month(vHojeAA)
+			VAR vAno = Year(vHojeAA)
+			VAR vFimMes = EOMONTH(vHojeAA,0)
+			VAR vFimMesPOA = EOMONTH(vHojeAAPOA,0)
+			VAR vInicioMes = DATE(vAno, vMes, 1)
+			VAR MesProjecao = SELECTEDVALUE('dCalendario'[Mês])
+			VAR AnoProjecao = SELECTEDVALUE('dCalendario'[Ano])
+			VAR DiaProjecao = SELECTEDVALUE('dCalendario'[Dia])
+			VAR vAno1 = AnoProjecao - 1
+			VAR vDiaAnoBI = DATE(vAno1, MesProjecao, 28)
+			VAR vInicioMesSelecionado = DATE(vAno1, MesProjecao, 1)
+			VAR vFimMesSelecionado = EOMONTH(vInicioMesSelecionado,0)
+			VAR vAno2 = AnoProjecao - 2
+			VAR vInicioMesSelecionadoPOA = DATE(vAno2, MesProjecao, 1)
+			VAR vFimMesSelecionadoPOA = EOMONTH(vInicioMesSelecionadoPOA,0)
+			VAR vLoja = SELECTEDVALUE(dLojas[Loja])
+			VAR vInicioMesPOA = DATE(YEAR(vHojeAAPOA), vMes, 1)
+			RETURN
+			IF (SELECTEDVALUE('dCalendario'[mês])=month(vHoje) && vLoja="POA",
+			Calculate(sum(fReservas[Locacao]), REMOVEFILTERS('dCalendario'[Ano]), fReservas[Data da Reserva]>= vHojeAAPOA && fReservas[Data da Reserva]<=vFimMesPOA, fReservas[RangeDatas]>=vInicioMesPOA && fReservas[RangeDatas]<=vFimMesSelecionadoPOA), 0)
+			```
+		lineageTag: 7d3c9dfb-648e-4305-9687-ca56f4106de1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Teste DMA RA' = [Valor Agregado Operações RA]/[Diárias RA]
+		lineageTag: 6b243e27-2aad-4812-a7b6-f3f03b868c65
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Quebra (D-7) D8' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N", fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-8)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-8)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 69541f3b-1733-4834-94bc-925ab443d147
+
+	measure 'Quebra (D-7) D9' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N", fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-9)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-9)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 7f8c8092-e555-4185-8655-a33781ab8a0c
+
+	measure 'Quebra (D-7) D10' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N", fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-10)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-10)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: ffa0af73-80e4-47c1-b51c-a253d3523229
+
+	measure 'Quebra (D-7) D11' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N", fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-11)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-11)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 40f8103a-5e3e-47f7-8629-98301d1bf23c
+
+	measure 'Quebra (D-7) D12' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N", fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-12)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-12)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 5cc7bfbe-a52c-4e7e-85ab-9340bb8ab834
+
+	measure 'Quebra (D-7) D13' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N", fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-13)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-13)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 1ab6969b-4564-4186-bc01-1d5a263f8e98
+
+	measure 'Quebra (D-7) D14' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N", fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-14)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-14)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: c47b65da-f307-42b9-bfc8-138f2f53879f
+
+	measure 'Quebra (D-7) D15' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			[Quebra (D-7) D30]
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 1c0e3528-8994-487a-ab34-244f8891be1d
+
+	measure 'Quebra (D-7) D0 Negativas' =
+			
+			VAR vMinData = Today() - 1
+			VAR vMaxDataDA = Today() - 7
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'), fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N"
+			|| fReservas[status]="D" || fReservas[status]="DP" || fReservas[status]="DA",
+			fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData,  fReservas[Range MOD DATE]=0)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]=0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: df9d24f3-1069-48ac-afe9-9042a68a9511
+
+	measure 'Quebra (D-7) D1 Negativas' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'), fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N"
+			||fReservas[status]="D" ||fReservas[status]="DA" ||fReservas[status]="DP",
+			fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-1)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-1)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Faturamento
+		lineageTag: ea161e83-07de-4ce4-8f4c-d4b07822d178
+
+	measure 'Quebra (D-7) D2 Negativas' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'), fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N"
+			||fReservas[status]="D" ||fReservas[status]="DA" ||fReservas[status]="DP",
+			fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-2)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-2)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Faturamento
+		lineageTag: e08aa685-7cbb-40e1-a587-ca4a6a85a42d
+
+	measure 'Quebra (D-7) D3 Negativas' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'), fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N"
+			||fReservas[status]="D" ||fReservas[status]="DA" ||fReservas[status]="DP",
+			fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-3)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-3)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Faturamento
+		lineageTag: 7147d08c-456e-42c5-a8a4-1671396990ee
+
+	measure 'Quebra (D-7) D4 Negativas' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N"
+			||fReservas[status]="D" ||fReservas[status]="DA" ||fReservas[status]="DP",
+			fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-4)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-4)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Faturamento
+		lineageTag: 509b22ce-d347-43b2-ab2a-de2391f8d27e
+
+	measure 'Quebra (D-7) D5 Negativas' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'), fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N"
+			||fReservas[status]="D" ||fReservas[status]="DA" ||fReservas[status]="DP",
+			fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-5)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-5)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Faturamento
+		lineageTag: 15a0cb05-29e1-4a75-8dd8-6036036497d9
+
+	measure 'Quebra (D-7) D6 Negativas' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N"
+			||fReservas[status]="D" ||fReservas[status]="DA" ||fReservas[status]="DP",
+			fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-6)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-6)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Faturamento
+		lineageTag: c900f8aa-1ccb-4c9b-a69a-7a62529df4f8
+
+	measure 'Quebra (D-7) D7 (Res) Negativas' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N"
+			||fReservas[status]="D" ||fReservas[status]="DA" ||fReservas[status]="DP",
+			fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-7)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-7)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 71913666-9abf-460f-a137-23e0dbbe1a4c
+
+	measure 'Quebra (D-7) D8 Negativas' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N"
+			 ||fReservas[status]="D" ||fReservas[status]="DA" ||fReservas[status]="DP",
+			fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-8)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-8)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 07016389-ea3e-462c-9904-5a3b1f6e1db7
+
+	measure 'Quebra (D-7) D9 Negativas' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N"
+			||fReservas[status]="D" ||fReservas[status]="DA" ||fReservas[status]="DP",
+			fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-9)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-9)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 9fdabdf9-3a3c-4285-873f-24cb03fc65b1
+
+	measure 'Quebra (D-7) D10 Negativas' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N"
+			||fReservas[status]="D" ||fReservas[status]="DA" ||fReservas[status]="DP",
+			fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-10)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-10)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: cfd0700d-474e-445c-82c9-260498479b2f
+
+	measure 'Quebra (D-7) D11 Negativas' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N"
+			||fReservas[status]="D" ||fReservas[status]="DA" ||fReservas[status]="DP",
+			fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-11)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-11)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 1b32b76e-8f0a-49c0-bef0-d368925bf2c0
+
+	measure 'Quebra (D-7) D12 Negativas' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N"
+			||fReservas[status]="D" ||fReservas[status]="DA" ||fReservas[status]="DP",
+			fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-12)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-12)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 6a091cc8-1c68-41a5-9a3a-f66b93759549
+
+	measure 'Quebra (D-7) D13 Negativas' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N"
+			||fReservas[status]="D" ||fReservas[status]="DA" ||fReservas[status]="DP",
+			fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-13)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-13)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: bb11ace3-0551-42f7-ba14-0df99f1376ee
+
+	measure 'Quebra (D-7) D14 Negativas' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N"
+			||fReservas[status]="D" ||fReservas[status]="DA" ||fReservas[status]="DP",
+			fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-14)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-14)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 2fb0a8e5-57e6-4ab3-8af1-5c474bb0770f
+
+	measure 'Quebra (D-7) D7 Negativa' = ```
+			
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N"
+			||fReservas[status]="D" ||fReservas[status]="DA" ||fReservas[status]="DP",
+			fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData)
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 0706bcbd-6e64-450e-a9f4-7e2ddf6a4664
+
+	measure 'Quebra (D-7) D30 Negativas' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]), ALL('dCalendario'),  fReservas[status]="C" || fReservas[status]="CC" ||fReservas[status]="N"
+			||fReservas[status]="D" ||fReservas[status]="DA" ||fReservas[status]="DP",
+			fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-30)/
+			CALCULATE(DISTINCTCOUNT(fReservas[Codigo da Reserva]),ALL('dCalendario'), fReservas[Data da Retirada] >= vMaxDataDA &&  fReservas[Data da Retirada]<= vMinData, fReservas[Range MOD DATE]<=0 && fReservas[Range MOD DATE]>=-30)
+		lineageTag: 1fe40216-42c1-4d8e-86e9-86b61ba973f9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Quebra (D-7) D15 Negativas' =
+			
+			VAR vMaxDataDA = Today() - 7
+			VAR vMinData = Today() - 1
+			
+			RETURN
+			[Quebra (D-7) D30 Negativas]
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: a45e2c85-05a8-4753-a8bb-65d78ce96e68
+
+	measure '% Rec. Agreg. Reserva RA' = [Valor Agregado Reserva RA] / [Valor Agregado Total RA]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 0ec5a865-deb0-4655-b95e-043cb2703df5
+
+	measure '% Rec. Agreg. Operações RA' = [Valor Agregado Operações RA] / [Valor Agregado Total RA]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 78f5fa25-d60e-43ee-b640-5bebddeb2ab7
+
+	measure 'Valor Agregado Total RES' = [Valor Agregado Operações RES] + [Valor Agregado Reserva RES]
+		lineageTag: b3d21fd7-8359-457d-b463-83ab6d47999f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Valor Agregado Operações RES' =
+			
+			VAR vHoje = TODAY()
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			RETURN
+			CALCULATE(
+			    SUM('fLocação'[valor_prorata_extras]),
+			    'fLocação'[Tipo] = "RES"
+			)
+		lineageTag: 14f69db1-ae71-4246-9300-a1ad589dee80
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% Rec. Agreg. Operações RES' = [Valor Agregado Operações RES] / [Valor Agregado Total RES]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 5a2533ca-fdbf-4ca7-91b5-b6c9a9be4d40
+
+	measure 'Valor Agregado Total RA' = [Valor Agregado Operações RA] + [Valor Agregado Reserva RA]
+		lineageTag: 4feb4431-0833-4a1a-bfec-1c49a618d310
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% Rec. Agreg. Reserva RES' = [Valor Agregado Reserva RES] / [Valor Agregado Total RES]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 4be49d0b-708f-4eba-ae79-3463152a8879
+
+	measure 'Fat. Agregado Reserva Acumulada' = [Valor Agregado Reserva RA] + [Valor Agregado Reserva RES]
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		lineageTag: 61c336ca-ed7b-4129-8622-361212898d38
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'DMA Acumulado Reserva Final' = [Fat. Agregado Reserva Acumulada]/[Projeção Total Diárias RAC]
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 1ab1e33b-859b-44aa-9752-1e960f0242c6
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'DMA Acumulado Reserva Final RA (Denominador só diarias RA)' = ```
+			
+			VAR vNum =
+			    [Valor Agregado Reserva RA]    -- respeita o filtro de Origem atual
+			
+			VAR vDen = [Projeção Total Diárias RAC (Só diárias RA)]
+			// Foi pedido antes para dividir por todas as diárias de todas as origens, mas posteriormente pediram para ser por diárias de cada origem.
+			// VAR vDen =
+			//     CALCULATE(
+			//         [Projeção Total Diárias RAC (Só diárias RA)],
+			//         ALL('fLocação'[origem])      -- remove filtros de Origem do contexto
+			//         // alternativa equivalente:
+			//         // ALL('dOrigem')
+			// )
+			RETURN
+			DIVIDE(vNum, vDen, 0)
+			
+			```
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: d9262a16-db8e-4fc5-8783-9a1bc2f4e378
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'DMA Projetado Reserva Final (Denominador com variação de Origem)' =
+			
+			VAR vNum = [Fat. Agregado Reserva Projetada] -- respeita o filtro de Origem atual
+			VAR vDen = [Projeção Total Diárias RAC]
+			
+			// Foi pedido antes para dividir por todas as diárias de todas as origens, mas posteriormente pediram para ser por diárias de cada origem.
+			// VAR vDen = CALCULATE([Projeção Total Diárias RAC], ALL('fLocação'[origem]))-- ignoras apenas Origem no denominador
+			
+			RETURN
+			DIVIDE(vNum, vDen, 0)
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 9bc55d80-91ce-4d80-a5bc-e4f6e1af2f9b
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure '% atingimento Proj_Orç' = DIVIDE([DMA Projetado Reserva Final (Denominador com variação de Origem)], [DMA RES Orç.], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: eea3dc23-c29d-4927-9171-aefef0d97b7f
+
+	measure '% atingimento Fat. Agregado RES Projetado_Orç' = DIVIDE([Fat. Agregado Reserva Projetada], [Fat. Agregado Orç. (RES)])
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 9baf5d46-cbf1-467b-bacd-beda2dee76de
+
+	measure 'DMA Projetado Final (Ignora Origem no Denominador)' =
+			
+			VAR vNum = [Fat. Agregado]
+			VAR vDen = CALCULATE([Projeção Total Diárias RAC], ALL('fLocação'[origem]))
+			
+			RETURN
+			DIVIDE(vNum, vDen, 0)
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 27caa5ee-28ed-4aa7-817e-ed5d3e073194
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'DMA Agreg. RA TOTAL' = [DMA Acumulado Operações Final RA (Denominador só diárias RA)] + [DMA Acumulado Reserva Final RA (Denominador só diarias RA)]
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 8eefaa1e-a308-453a-becc-c8f1181a04d1
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'DMA Acumulado Reserva Final RA' =
+			
+			VAR vNum = [Valor Agregado Reserva RA]
+			// Filtro para ignorar a origem para dividir pelas diárias de todas as origens
+			VAR vDen = CALCULATE([Projeção Total Diárias RAC (Só diárias RA)], ALL('fLocação'[origem]))
+			
+			RETURN
+			DIVIDE(vNum, vDen, 0)
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: f78be898-9a31-4b95-bfb7-fd6948fc5ed2
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'DMA Acumulado Operações Final RA' =
+			
+			VAR vNum = [Valor Agregado Operações RA]
+			// Filtro para ignorar a origem para dividir pelas diárias de todas as origens
+			VAR vDen = CALCULATE([Projeção Total Diárias RAC (Só diárias RA)], ALL('fLocação'[origem]))
+			
+			RETURN
+			DIVIDE(vNum, vDen, 0)
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 43e7a86c-6d4d-4835-84fe-e845ad26f079
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure '% Opcional' = ```
+			
+			VAR vFatItem =
+			    [Fat. Agregado Reserva Acumulada]
+			VAR vFatTotalContexto =
+			    CALCULATE(
+			        [Fat. Agregado Reserva Acumulada],
+			        -- Somatório do faturamento considerando todos os opcionais visíveis
+			        ALL(dmt_conversao_protecoes[opcional])
+			    )
+			RETURN
+			    DIVIDE( vFatItem, vFatTotalContexto )
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 8cbb9f1f-dcf2-4832-b799-263be3e5efdb
+
+	measure 'Projeção Total Diárias RAC (Só diárias RA)' =
+			
+			VAR vParametro = SELECTEDVALUE('Parâmetro Ritmo'[Parâmetro Ritmo])
+			RETURN
+			SUMX('dLojas', [Diárias RA])
+		lineageTag: 1b0dae56-48f8-4681-b0e0-554d135ccf66
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'DMA Acumulado Operações Final RA (Denominador só diárias RA)' =
+			
+			VAR vNum = [Valor Agregado Operações RA]
+			// Foi pedido para modificar e fazer a divisão ser só pelas diárias das origens filtradas.
+			VAR vDen = [Projeção Total Diárias RAC (Só diárias RA)]
+			
+			RETURN
+			DIVIDE(vNum, vDen, 0)
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 206a8e89-b47f-4117-ae0d-d3b00bdd0aae
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure '% Opcional Loja' = ```
+			
+			VAR vFatItem =
+			    [Fat. Agregado Reserva Acumulada]
+			VAR vFatTotalContexto =
+			    CALCULATE(
+			        [Fat. Agregado Reserva Acumulada],
+			        -- Somatório do faturamento considerando todos os opcionais visíveis
+			        ALL(dmt_conversao_protecoes[loja])
+			    )
+			RETURN
+			    DIVIDE( vFatItem, vFatTotalContexto )
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: e0a50838-fdea-484f-bc85-0bee9d1c1025
+
+	measure '% Faturamento vs Orçamento' = DIVIDE([Valor Agregado Total RA], [Fat. Agregado Orç.])
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 2eca7c3f-0e78-479c-8a9f-3d34eb88c64a
+
+	measure 'Fat. Agregado Orç. (Origem)' = CALCULATE([Fat. Agregado Orç.])
+		lineageTag: 7517ef92-ff19-46e4-a7e3-4408232f3b0e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'sValor Agregado RA (Switch)' =
+			
+			VAR vSelecaoQuebra = SELECTEDVALUE(sTipo[Indicador])
+			RETURN
+			    SWITCH( vSelecaoQuebra,
+			        "Reservas", [Valor Agregado Reserva RA],
+			        "Operações", [Valor Agregado Operações RA],
+			        [Valor Agregado Total RA]
+			    )
+		lineageTag: 9aa8120f-8e13-40d5-ad57-450457a030ac
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 's% Rec. Agreg. RA (Switch)' =
+			
+			VAR vSelecaoQuebra = SELECTEDVALUE(sTipo[Indicador], "Operações")
+			RETURN
+			    SWITCH( vSelecaoQuebra,
+			        "Reservas", [% Rec. Agreg. Reserva RA],
+			        "C/ Quebra", [% Rec. Agreg. Operações RA],
+			        [% Rec. Agreg. Operações RA]
+			    )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: c156f9b1-d1a3-4876-aacb-f5850bd3b3a9
+
+	measure '% Valor. Agreg. Reserva RA x Orç.' = [Valor Agregado Reserva RA] / [Fat. Agregado Orç.]
+		lineageTag: 9c283200-6b46-4b02-94af-4b909c32aa04
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% Valor. Agreg. Operacoes RA x Orç.' = [Valor Agregado Operações RA] / [Fat. Agregado Orç.]
+		lineageTag: e40738e7-4029-41d4-b767-a2e75fc0877a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 's% Valor Agregado RA vs Orç.' =
+			
+			VAR vSelecao = SELECTEDVALUE(sTipo[Indicador])
+			
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    vSelecao = "Reservas", [% Valor. Agreg. Reserva RA x Orç.],
+			    vSelecao = "Operações", [% Valor. Agreg. Operacoes RA x Orç.],
+			    [% Valor. Agreg. Total RA x Orç.]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 74d87a39-1e59-4df9-a42b-b280db6f4b63
+
+	measure '% Valor. Agreg. Total RA x Orç.' = [Valor Agregado Total RA] / [Fat. Agregado Orç.]
+		lineageTag: 6bb4d55d-8dec-442b-b9e6-87ecf056d5cd
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'DMA Projetado TOTAL Final (Canais Digitais)' = CALCULATE([DMA Projetado TOTAL Final], 'fLocação'[canais] = "Canais digitais")
+		lineageTag: 59356648-836e-45b8-9dec-c177139c5ce7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'DMA Projetado TOTAL Final (Central)' = CALCULATE([DMA Projetado TOTAL Final], 'fLocação'[canais] = "Central")
+		lineageTag: 706bff3a-478a-4157-9f11-13d6a6c4ec51
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'DMA Projetado TOTAL Final (Outras origens)' = CALCULATE([DMA Projetado TOTAL Final], 'fLocação'[canais] = "Outras origens")
+		lineageTag: 74fef0c5-ce2a-4f45-9417-8313e1848a14
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'sDMA Projetado Final' =
+			
+			VAR vSelecao = SELECTEDVALUE(sCanais[Indicador])
+			
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    vSelecao = "Canais digitais", [DMA Projetado TOTAL Final (Canais Digitais)],
+			    vSelecao = "Central", [DMA Projetado TOTAL Final (Central)],
+			    vSelecao = "Outras origens", [DMA Projetado TOTAL Final (Outras origens)],
+			    [DMA Projetado TOTAL Final]
+			)
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 075185c6-19bf-4dd9-8298-f3fa0a734b04
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Projeção Total Diárias RAC (Canais digitais)' = CALCULATE([Projeção Total Diárias RAC], 'fLocação'[canais] = "Canais digitais")
+		lineageTag: 8c9069b8-d4d6-4e9d-bed9-5248d5a5db8a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Projeção Total Diárias RAC (Central)' = CALCULATE([Projeção Total Diárias RAC], 'fLocação'[canais] = "Central")
+		lineageTag: 0c9c064c-91ef-4390-bdbb-a84e9f950994
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Projeção Total Diárias RAC (Outras origens)' = CALCULATE([Projeção Total Diárias RAC], 'fLocação'[canais] = "Outras origens")
+		lineageTag: d2fc9430-be1e-44c7-8077-315cbfe91dbc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'sProjecao Total Diarias RAC' =
+			
+			VAR vSelecao = SELECTEDVALUE(sCanais[Indicador])
+			
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    vSelecao = "Canais digitais", [Projeção Total Diárias RAC (Canais digitais)],
+			    vSelecao = "Central", [Projeção Total Diárias RAC (Central)],
+			    vSelecao = "Outras origens", [Projeção Total Diárias RAC (Outras origens)],
+			    [Projeção Total Diárias RAC]
+			)
+		lineageTag: 07058d5f-50fe-4598-abd0-c758e06c639b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'DMA Projetado Total Final c/ Quebra' = ```
+			
+			VAR vHoje = Today()
+			VAR vFimMes = EOMONTH(vHoje, 0)
+			VAR vInicioMes = DATE(YEAR(vFimMes), MONTH(vFimMes), 1)
+			VAR vAno = year(vHoje)
+			VAR MesProjecao = SELECTEDVALUE('dCalendario'[Mês])
+			VAR AnoProjecao = SELECTEDVALUE('dCalendario'[Ano])
+			VAR vInicioMesSelecionado = DATE(AnoProjecao, MesProjecao, 1)
+			VAR vFimMesSelecionado = EOMONTH(vInicioMesSelecionado,0)
+			
+			VAR vResult = 
+			sumx('dLojas', 
+			CALCULATE([DMA Projetado TOTAL Final], 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY(), 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D1]) +
+			CALCULATE([DMA Projetado TOTAL Final], 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+1, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D1]) + 
+			CALCULATE([DMA Projetado TOTAL Final], 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+2, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D2]) +
+			CALCULATE([DMA Projetado TOTAL Final], 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+3, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D3]) +
+			CALCULATE([DMA Projetado TOTAL Final], 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+4, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D4]) +
+			CALCULATE([DMA Projetado TOTAL Final], 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+5, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D5]) +
+			CALCULATE([DMA Projetado TOTAL Final], 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+6, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D6]) +
+			CALCULATE([DMA Projetado TOTAL Final], 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+7, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D7 (Res)])+
+			CALCULATE([DMA Projetado TOTAL Final], 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+8, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D8]) +
+			CALCULATE([DMA Projetado TOTAL Final], 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+9, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D9]) + 
+			CALCULATE([DMA Projetado TOTAL Final], 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+10, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D10]) +
+			CALCULATE([DMA Projetado TOTAL Final], 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+11, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D11]) +
+			CALCULATE([DMA Projetado TOTAL Final], 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+12, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D12]) +
+			CALCULATE([DMA Projetado TOTAL Final], 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+13, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D13]) +
+			CALCULATE([DMA Projetado TOTAL Final], 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]=TODAY()+14, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D14]) +
+			CALCULATE([DMA Projetado TOTAL Final], 'fLocação'[Tipo]="RES", 'fLocação'[RangeDatas]>TODAY()+14, 'fLocação'[data_reserva] < TODAY())*(1-[Quebra (D-7) D15]))
+			RETURN
+			
+			vResult
+			```
+		lineageTag: 56aa9bf0-c6e6-4604-a541-ccd48177e1d8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column RefreshTime
+		dataType: string
+		isHidden
+		displayFolder: Atualização Painel
+		lineageTag: aefcfce6-978f-43d1-b6fd-f5346277d8ab
+		summarizeBy: none
+		sourceColumn: RefreshTime
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'teste diarias criadas' =
+			
+			today()
+		formatString: General Date
+		lineageTag: 2b35224b-6358-41bd-b622-8052898d1cff
+		summarizeBy: none
+
+		variation Variation
+			isDefault
+			relationship: a9c2fe07-4889-45f3-9565-3b69779699cb
+			defaultHierarchy: LocalDateTable_716af34b-a43a-4059-8f3a-66cdec4b940a.'Date Hierarchy'
+
+		annotation SummarizationSetBy = User
+
+	partition Medidas-becdfe2f-676b-486d-b673-63ad3909b0cf = m
+		mode: import
+		queryGroup: Outros
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Column1", "RefreshTime"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,291 @@
+table fReservas
+	lineageTag: c2fdeea0-d17d-43a4-8f40-f343f423543c
+
+	column RangeDatas
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ee52b0f3-00e8-4b82-bbb2-09ffdbf01503
+		summarizeBy: none
+		sourceColumn: RangeDatas
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Diárias Pro Rata'
+		dataType: int64
+		formatString: #,0
+		lineageTag: c3727856-c1c8-4004-a457-2982bfcecf5b
+		summarizeBy: sum
+		sourceColumn: Diárias Pro Rata
+
+		changedProperty = FormatString
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_modificacao
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ec21630f-ebe0-4fb7-a787-ac407f4376f9
+		summarizeBy: none
+		sourceColumn: data_modificacao
+
+		variation Variation
+			isDefault
+			relationship: 079a27d4-7e06-487a-97b9-318be8f09772
+			defaultHierarchy: LocalDateTable_4547bc12-3708-4201-907d-410a120aeb67.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Range MOD DATE' = DATEDIFF(fReservas[Data da Retirada], fReservas[data_modificacao], DAY)
+		formatString: 0
+		lineageTag: 7909adf5-5d85-44a5-a731-d2f3698cc422
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Data da Retirada'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 6c46e5a4-1787-4da6-a39f-6137c0dd0cd2
+		summarizeBy: none
+		sourceColumn: Data da Retirada
+
+		variation Variation
+			isDefault
+			relationship: 076dfeb3-8ebe-41ff-a0d2-a3b19b01722a
+			defaultHierarchy: LocalDateTable_95131d0c-66d0-4b66-bbd4-9389221224fb.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Data da Devolucao'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 549f75d9-1f01-4f90-be9a-59eb6cdfad62
+		summarizeBy: none
+		sourceColumn: Data da Devolucao
+
+		variation Variation
+			isDefault
+			relationship: c72372b3-63ae-4cce-a1b8-bfb1f6853136
+			defaultHierarchy: LocalDateTable_202a0fcf-1d3d-46dc-91b9-2f29fa99c32b.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Data da Reserva'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 3d3aab9f-11a2-4145-aee9-f59f6d67a49b
+		summarizeBy: none
+		sourceColumn: Data da Reserva
+
+		variation Variation
+			isDefault
+			relationship: 14864c73-d311-4c7c-aa9b-b7cc4b071f38
+			defaultHierarchy: LocalDateTable_bc6261ba-d7e6-4553-b426-d38d6e349161.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Codigo da Reserva'
+		dataType: string
+		lineageTag: a1baf1a4-6be2-4398-a33c-52f55c430587
+		summarizeBy: none
+		sourceColumn: Codigo da Reserva
+
+		annotation SummarizationSetBy = Automatic
+
+	column loja
+		dataType: string
+		lineageTag: 48056dcb-5df3-4d37-99a1-6090558e66ee
+		summarizeBy: none
+		sourceColumn: loja
+
+		annotation SummarizationSetBy = Automatic
+
+	column origem
+		dataType: string
+		lineageTag: 5384903f-be63-45a5-9403-6e03621d5e13
+		summarizeBy: none
+		sourceColumn: origem
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 3dde93b4-83c4-4c48-9790-bb36eaf12c11
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column '# Ticket Medio da Reserva'
+		dataType: double
+		lineageTag: 2546603e-17ea-4873-ae6a-8b83b927942a
+		summarizeBy: sum
+		sourceColumn: # Ticket Medio da Reserva
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Ticket Médio Pro Rata' = fReservas[# Ticket Medio da Reserva]*fReservas[Diárias Pro Rata]
+		lineageTag: 42bf9480-5e01-490f-99d6-e0aa27cb003d
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'tipo negocio'
+		dataType: string
+		lineageTag: 973121c5-0f71-4ff5-b75b-f5247919d01c
+		summarizeBy: none
+		sourceColumn: tipo negocio
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOGIN
+		dataType: string
+		lineageTag: 5ca08c36-de2b-4c36-9bf1-57437ebe9769
+		summarizeBy: none
+		sourceColumn: LOGIN
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Hora da Retirada'
+		dataType: int64
+		formatString: 0
+		lineageTag: 938e3991-2e34-400a-b6d7-501f80766855
+		summarizeBy: sum
+		sourceColumn: Hora da Retirada
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Hora da Devolucao'
+		dataType: int64
+		formatString: 0
+		lineageTag: eee9f83d-a8f7-48d6-9c7e-9eab69e6a423
+		summarizeBy: sum
+		sourceColumn: Hora da Devolucao
+
+		annotation SummarizationSetBy = Automatic
+
+	column Locacao = ```
+			
+			VAR DataRetirada = 'fReservas'[Data da Retirada]
+			VAR HoraRetirada = 'fReservas'[Hora da Retirada]
+			VAR DataDevolucao = 'fReservas'[data da Devolucao]
+			VAR HoraDevolucao = 'fReservas'[Hora da Devolucao]
+			VAR RangeData = 'fReservas'[RangeDatas]
+			
+			RETURN
+			IF(
+			    RangeData = DataRetirada,
+			    1 - (HoraRetirada / 2359),
+			    IF(
+			        RangeData = DataDevolucao,
+			        HoraDevolucao / 2359,
+			        IF(
+			            RangeData > DataRetirada && RangeData < DataDevolucao,
+			            1,
+			            0
+			        )
+			    )
+			)
+			
+			```
+		lineageTag: 7fdd4ccd-6bff-41ec-b4fa-e12b3f2034f6
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column categoria_reserva
+		dataType: string
+		lineageTag: f657cb80-15d8-4a73-8cf8-f0eaa508951e
+		summarizeBy: none
+		sourceColumn: categoria_reserva
+
+		annotation SummarizationSetBy = Automatic
+
+	column cpf_cliente_reserva
+		dataType: string
+		lineageTag: a4cd7598-034a-4c9a-a0d7-4120d67cfb4e
+		summarizeBy: none
+		sourceColumn: cpf_cliente_reserva
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'TIPO PAGAMENTO'
+		dataType: string
+		lineageTag: 69fb2dbf-8feb-4e05-8793-764d97d35605
+		summarizeBy: none
+		sourceColumn: TIPO PAGAMENTO
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'CODIGO USUARIO'
+		dataType: int64
+		formatString: 0
+		lineageTag: 229ec086-cc6c-4fb0-a146-c188eca10ca5
+		summarizeBy: sum
+		sourceColumn: CODIGO USUARIO
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'EXTRAS RESERVA'
+		dataType: double
+		lineageTag: 3bd0a5c8-18ee-4b3c-8360-e36b48b1b4fe
+		summarizeBy: sum
+		sourceColumn: EXTRAS RESERVA
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column dias = DATEDIFF(fReservas[Data da Retirada],fReservas[Data da Devolucao], DAY)+1
+		formatString: 0
+		lineageTag: a2019200-1b14-4a1d-a8bd-2fb7c3c6c8e6
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Extras Reserva Pro-Rata' = [EXTRAS RESERVA]/fReservas[dias]
+		lineageTag: 0d6f2e05-a971-4238-ae98-a189b70e892f
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fReservas-84c112fa-4032-424c-a546-d74d461f6850 = m
+		mode: import
+		source =
+				let
+				    Fonte = Odbc.DataSource("Driver={PostgreSQL Unicode(x64)}; Server=focobi01.cvgc7yeubgns.us-east-1.rds.amazonaws.com; Port=5432; Database=foco_bi", [HierarchicalNavigation=true]),
+				    foco_bi_Database = Fonte{[Name="foco_bi",Kind="Database"]}[Data],
+				    public_Schema = foco_bi_Database{[Name="public",Kind="Schema"]}[Data],
+				    dmt_reservas = public_Schema{[Name="dmt_reservas",Kind="Table"]}[Data],
+				    #"Colunas Removidas" = Table.RemoveColumns(dmt_reservas,{ "tarifa", "cdp", "Hora da Reserva"
+				}),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Colunas Removidas",{{"Data da Retirada", Int64.Type}, {"Data da Devolucao", Int64.Type}}),
+				    #"Personalização Adicionada" = Table.AddColumn(#"Tipo Alterado", "RangeDatas", each {[Data da Retirada]..[Data da Devolucao]}),
+				    #"RangeDatas Expandido" = Table.ExpandListColumn(#"Personalização Adicionada", "RangeDatas"),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"RangeDatas Expandido",{{"RangeDatas", type date}, {"Data da Retirada", type date}, {"Data da Devolucao", type date}}),
+				    #"Linhas Filtradas1" = Table.SelectRows(#"Tipo Alterado1", each [RangeDatas] >= #date(2023, 1, 1)),
+				    #"Personalização Adicionada1" = Table.AddColumn(#"Linhas Filtradas1", "Diárias Pro Rata", each if [RangeDatas]=[Data da Retirada] then 0 else 1),
+				    #"Tipo Alterado2" = Table.TransformColumnTypes(#"Personalização Adicionada1",{{"Diárias Pro Rata", Int64.Type}}),
+				    #"Linhas Filtradas" = Table.SelectRows(#"Tipo Alterado2", each ([origem] <> "0KM" and [origem] <> "APP" and [origem] <> "FLEX" and [origem] <> "FLEX2")),
+				#"Columns removed by Measure Killer"= Table.RemoveColumns(#"Linhas Filtradas",{"# Valor da Reserva","PRE-PAGAMENTO","valor_drop","renovacao","# Total de Diarias"})
+				in
+				#"Columns removed by Measure Killer"
+
+	annotation PBI_ResultType = Table
+

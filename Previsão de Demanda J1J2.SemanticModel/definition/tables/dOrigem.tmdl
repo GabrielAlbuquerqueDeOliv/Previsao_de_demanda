@@ -1,0 +1,43 @@
+table dOrigem
+	lineageTag: 697350f6-250a-43d0-86c0-f039c8eec07d
+
+	column Negócio =
+			
+			IF('dOrigem'[Origem]="FLEX", "FLEX",
+			IF('dOrigem'[Origem]="MOBF", "FLEX",
+			IF('dOrigem'[Origem]="LAYF", "FLEX",
+			IF('dOrigem'[Origem]="ALVAF", "FLEX",
+			IF('dOrigem'[Origem]="FLEX2", "FLEX",
+			IF('dOrigem'[Origem]="VIPCF", "FLEX",
+			IF('dOrigem'[Origem]="ANGMF", "FLEX",
+			IF('dOrigem'[Origem]="DISM", "FLEX",
+			IF('dOrigem'[Origem]="ECNMF", "FLEX",
+			IF('dOrigem'[Origem]="TRADF", "FLEX",
+			IF('dOrigem'[Origem]="TRIPM", "FLEX",
+			IF('dOrigem'[Origem]="0KM", "0KM",
+			IF('dOrigem'[Origem]="APP", "APP",
+			IF('dOrigem'[Origem]="APP6Q", "APP",
+			IF('dOrigem'[Origem]="APP6", "APP",
+			IF('dOrigem'[Origem]="MOBAP", "APP",
+			IF('dOrigem'[Origem]="LAYAP", "APP",
+			IF('dOrigem'[Origem]="MATRI", "MATRIZ",
+			"RAC"))))))))))))))))))
+		lineageTag: 3f442713-0f8d-41ce-b669-eeedd754baea
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column origem
+		lineageTag: e003cc3a-855f-4a4d-8013-4ac941ca880e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: fLocação[origem]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dOrigem-e8037bd0-1805-48cf-be7e-730da658321a = calculated
+		mode: import
+		source = DISTINCT('fLocação'[origem])
+
+	annotation PBI_Id = 982cb32709ed42d98680b693926ff6f0
+

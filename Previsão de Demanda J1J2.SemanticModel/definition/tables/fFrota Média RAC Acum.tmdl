@@ -1,0 +1,54 @@
+table 'fFrota Média RAC Acum'
+	lineageTag: d852a308-24a2-4862-b089-9d47711562b3
+
+	column Data
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ed8c81a8-073d-43ff-9099-d6a27751aa91
+		summarizeBy: none
+		sourceColumn: Data
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Loja
+		dataType: string
+		lineageTag: f7897af4-c155-4460-90ca-800eb387dd26
+		summarizeBy: none
+		sourceColumn: Loja
+
+		annotation SummarizationSetBy = Automatic
+
+	column Frota
+		dataType: double
+		lineageTag: 4607722a-0909-4ba8-a9ca-f0bd4db77355
+		summarizeBy: sum
+		sourceColumn: Frota
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'fFrota Média RAC Acum-ed988eb3-945a-45ac-89b9-84577d97e877' = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\Administrator\OneDrive - Foco Aluguel de Carros\BI\Files\Base Dados BI.xlsx"), null, true),
+				    Tabela7_Table = Source{[Item="Tabela7",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(Tabela7_Table,{{"LOJA/ DATA", type date}}),
+				    #"Unpivoted Columns" = Table.UnpivotOtherColumns(#"Changed Type", {"LOJA/ DATA"}, "Attribute", "Value"),
+				    #"Renamed Columns" = Table.RenameColumns(#"Unpivoted Columns",{{"Attribute", "Loja"}, {"Value", "Frota"}}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Renamed Columns",{{"Frota", type number}}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Changed Type1",{{"LOJA/ DATA", "Data"}}),
+				    #"Inserted Last Characters" = Table.AddColumn(#"Renamed Columns1", "Last Characters", each Text.End(Text.From([Data], "pt-BR"), 4), type text),
+				    #"Inserted First Characters" = Table.AddColumn(#"Inserted Last Characters", "First Characters", each Text.Start(Text.From([Data], "pt-BR"), 5), type text),
+				    #"Inserted First Characters1" = Table.AddColumn(#"Inserted First Characters", "First Characters.1", each Text.Start([First Characters], 2), type text),
+				    #"Inserted Last Characters1" = Table.AddColumn(#"Inserted First Characters1", "Last Characters.1", each Text.End([First Characters], 2), type text),
+				    #"Added Custom" = Table.AddColumn(#"Inserted Last Characters1", "sk_dim_data", each [Last Characters] & [Last Characters.1] & [First Characters.1]),
+				    #"Removed Columns" = Table.RemoveColumns(#"Added Custom",{"Last Characters", "First Characters", "First Characters.1", "Last Characters.1", "sk_dim_data"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+

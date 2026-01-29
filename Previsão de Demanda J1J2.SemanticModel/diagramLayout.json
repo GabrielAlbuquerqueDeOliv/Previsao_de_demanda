@@ -1,0 +1,660 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 3551.9416704356149,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 5218.8483576369044,
+            "y": 3.6488382058735169
+          },
+          "nodeIndex": "Medidas",
+          "nodeLineageTag": "0bde8a27-1881-4bf7-a7aa-9aa37d36416d",
+          "size": {
+            "height": 678.9473684210526,
+            "width": 234
+          },
+          "zIndex": 21
+        },
+        {
+          "location": {
+            "x": 6772.851062205963,
+            "y": 0
+          },
+          "nodeIndex": "RefreshTime",
+          "nodeLineageTag": "01a0e9d0-d33e-4c95-9c03-33c6c9e7d23a",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 7304.216212250748,
+            "y": 0
+          },
+          "nodeIndex": "Parâmetro Comissionamento",
+          "nodeLineageTag": "ff400812-f1f7-439f-b3c5-e75081220d61",
+          "size": {
+            "height": 218.38952711728558,
+            "width": 234
+          },
+          "zIndex": 17
+        },
+        {
+          "location": {
+            "x": 5933.7942090723154,
+            "y": 0
+          },
+          "nodeIndex": "dCalendario",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 278.63724806343851
+        },
+        {
+          "location": {
+            "x": 6412.377197223399,
+            "y": 575.632749934718
+          },
+          "nodeIndex": "fEstratégia",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 260.00938154799769
+        },
+        {
+          "location": {
+            "x": 5528.4143251431278,
+            "y": 620.83267930269267
+          },
+          "nodeIndex": "fDias",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 5941.7571515597838,
+            "y": 303.74542368557218
+          },
+          "nodeIndex": "dHoras",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 124
+        },
+        {
+          "location": {
+            "x": 5942.149151054804,
+            "y": 158.94034063672822
+          },
+          "nodeIndex": "dLojas",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 185.89579950497148
+        },
+        {
+          "location": {
+            "x": 5525.7915300589657,
+            "y": 896.1368092248581
+          },
+          "nodeIndex": "fFrota_Projetada",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 150.04748051670754
+        },
+        {
+          "location": {
+            "x": 6412.3084684212217,
+            "y": 0
+          },
+          "nodeIndex": "fReservas",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 214.97469840930927
+        },
+        {
+          "location": {
+            "x": 5524.8009386210442,
+            "y": 383.38635233899163
+          },
+          "nodeIndex": "fLocaçãoMédia",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 274.44170234197929
+        },
+        {
+          "location": {
+            "x": 5950.2954333723583,
+            "y": 452.38528450000831
+          },
+          "nodeIndex": "dOrigem",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 149.88235294117646
+        },
+        {
+          "location": {
+            "x": 5530.2571787470861,
+            "y": 0
+          },
+          "nodeIndex": "fLocação",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 386.73225889349834
+        },
+        {
+          "location": {
+            "x": 5523.9763728538337,
+            "y": 769.837192901521
+          },
+          "nodeIndex": "fFrotaCoral",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 374.159903723905
+        },
+        {
+          "location": {
+            "x": 6407.7740763716047,
+            "y": 767.92892387615314
+          },
+          "nodeIndex": "fReservas_Nova",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 7043.1110151461717,
+            "y": 0
+          },
+          "nodeIndex": "fForecast",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 160.02404965537417
+        },
+        {
+          "location": {
+            "x": 5525.79611744639,
+            "y": 1047.2563189179677
+          },
+          "nodeIndex": "fFrota_acumulada",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 248
+        },
+        {
+          "location": {
+            "x": 6407.4504003737338,
+            "y": 417.80977411131005
+          },
+          "nodeIndex": "fOrçamento",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 207.52108465890888
+        },
+        {
+          "location": {
+            "x": 6406.9695057394474,
+            "y": 1052.6457702640766
+          },
+          "nodeIndex": "fFrota Média RAC Acum",
+          "size": {
+            "height": 153.75,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 6415.2760449800517,
+            "y": 262.3546766549839
+          },
+          "nodeIndex": "fFrota Atual",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 166.03587060958682
+        },
+        {
+          "location": {},
+          "nodeIndex": "Parâmetro Ritmo",
+          "nodeLineageTag": "776c8385-13ae-4818-bdfd-5fdf86e4398c",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "dmt_conversao_protecoes",
+          "nodeLineageTag": "883016ef-5e70-4c95-8da2-ba359800795b",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "dw_dcategoria",
+          "nodeLineageTag": "0472ce82-e51e-49f7-9888-7a10418a5c6e",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "sTipo",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "DimLoja",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "sCanais",
+          "nodeLineageTag": "4d08cbde-b086-45e9-9675-bba7525be670",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 46.228236619623964,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 1,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 335,
+            "y": 134
+          },
+          "nodeIndex": "fFrota_Projetada",
+          "nodeLineageTag": "945f19d0-558e-4e65-b5cb-9934ddfa589b",
+          "size": {
+            "height": 185,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 647,
+            "y": 92
+          },
+          "nodeIndex": "dLojas",
+          "nodeLineageTag": "bf3ca273-cf45-4330-946f-e3d193accab9",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": -100,
+            "y": 20
+          },
+          "nodeIndex": "dCalendario",
+          "nodeLineageTag": "3da0413c-6c9b-4f06-8fa2-1996c3ff8f06",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 2
+        }
+      ],
+      "name": "Layout 1",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 2,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 382.20000076293945,
+            "y": 73
+          },
+          "nodeIndex": "dLojas",
+          "nodeLineageTag": "bf3ca273-cf45-4330-946f-e3d193accab9",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 21.200000762939453,
+            "y": 69
+          },
+          "nodeIndex": "fFrota_acumulada",
+          "nodeLineageTag": "9237e20b-883c-4564-8c1e-bcb255938484",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Layout 2",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 3,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 107.20000076293945,
+            "y": 121
+          },
+          "nodeIndex": "fReservas",
+          "nodeLineageTag": "c2fdeea0-d17d-43a4-8f40-f343f423543c",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 495.20000076293945,
+            "y": 98
+          },
+          "nodeIndex": "dCalendario",
+          "nodeLineageTag": "3da0413c-6c9b-4f06-8fa2-1996c3ff8f06",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 437.20000076293945,
+            "y": 339
+          },
+          "nodeIndex": "dOrigem",
+          "nodeLineageTag": "697350f6-250a-43d0-86c0-f039c8eec07d",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Layout 3",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 4,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": -41.799999237060547,
+            "y": 39
+          },
+          "nodeIndex": "fLocação",
+          "nodeLineageTag": "0c76f4ad-1974-455b-b283-8a1750e1cf65",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 472.20000076293945,
+            "y": 77
+          },
+          "nodeIndex": "dCalendario",
+          "nodeLineageTag": "3da0413c-6c9b-4f06-8fa2-1996c3ff8f06",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 467.20000076293945,
+            "y": 309
+          },
+          "nodeIndex": "dLojas",
+          "nodeLineageTag": "bf3ca273-cf45-4330-946f-e3d193accab9",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Layout 4",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 5,
+      "scrollPosition": {
+        "x": 0,
+        "y": 125.70207430874426
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 107.20000076293945,
+            "y": 96
+          },
+          "nodeIndex": "dOrigem",
+          "nodeLineageTag": "697350f6-250a-43d0-86c0-f039c8eec07d",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 475.20000076293945,
+            "y": 81
+          },
+          "nodeIndex": "fReservas",
+          "nodeLineageTag": "c2fdeea0-d17d-43a4-8f40-f343f423543c",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 30.744076634125491,
+            "y": 523.45420559902163
+          },
+          "nodeIndex": "dmt_conversao_protecoes",
+          "nodeLineageTag": "883016ef-5e70-4c95-8da2-ba359800795b",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 763.40756857397969,
+            "y": 460.04443649500627
+          },
+          "nodeIndex": "fLocação",
+          "nodeLineageTag": "0c76f4ad-1974-455b-b283-8a1750e1cf65",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 427.96263144975728,
+            "y": 549.851641203858
+          },
+          "nodeIndex": "dw_dcategoria",
+          "nodeLineageTag": "0472ce82-e51e-49f7-9888-7a10418a5c6e",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 789.98460545894079,
+            "y": 101.09523592164102
+          },
+          "nodeIndex": "fOrçamento",
+          "nodeLineageTag": "d2a7e542-4d03-4e2d-87db-afa91ef3ad4f",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 28.911477091011179,
+            "y": 274.06128825241171
+          },
+          "nodeIndex": "DimLoja",
+          "nodeLineageTag": "b2897d1a-eee4-485b-ae56-d19bf64ad173",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 1130.3858217279897,
+            "y": 528.48228857137144
+          },
+          "nodeIndex": "sCanais",
+          "nodeLineageTag": "4d08cbde-b086-45e9-9675-bba7525be670",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Layout 5",
+      "zoomValue": 79.553182037699813,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Layout 5",
+  "defaultDiagram": "All tables"
+}
